@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="avatarTitle avatarDesc">
+  <title id="avatarTitle">Profile Photo Placeholder</title>
+  <desc id="avatarDesc">Minimalist academic portrait placeholder awaiting assets/img/profile.jpg</desc>
+  <defs>
+    <linearGradient id="canvasGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="55%" stop-color="#162742"/>
+      <stop offset="100%" stop-color="#1E3557"/>
+    </linearGradient>
+    <linearGradient id="ringAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F6B5E"/>
+      <stop offset="50%" stop-color="#38B2A0"/>
+      <stop offset="100%" stop-color="#9E2A2B"/>
+    </linearGradient>
+    <radialGradient id="softGlow" cx="50%" cy="38%" r="55%">
+      <stop offset="0%" stop-color="#38B2A0" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="microGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#94A3B8" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Base background -->
+  <rect width="400" height="400" fill="url(#canvasGrad)"/>
+  <rect width="400" height="400" fill="url(#microGrid)"/>
+  <rect width="400" height="400" fill="url(#softGlow)"/>
+
+  <!-- Subtle scientific coordinate arcs -->
+  <circle cx="200" cy="196" r="158" fill="none" stroke="#94A3B8" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="4 6"/>
+  <circle cx="200" cy="196" r="136" fill="none" stroke="url(#ringAccent)" stroke-opacity="0.45" stroke-width="1.5"/>
+
+  <!-- Subtle corner ticks -->
+  <g stroke="#38B2A0" stroke-opacity="0.45" stroke-width="1.5" fill="none">
+    <path d="M24 44 L24 24 L44 24"/>
+    <path d="M356 24 L376 24 L376 44"/>
+    <path d="M24 356 L24 376 L44 376"/>
+    <path d="M356 376 L376 376 L376 356"/>
+  </g>
+
+  <!-- Subtle abstract DNA curves in background -->
+  <g fill="none" stroke-opacity="0.22" stroke-width="1.5">
+    <path d="M72 95 C115 140, 115 250, 72 295" stroke="#38B2A0"/>
+    <path d="M328 95 C285 140, 285 250, 328 295" stroke="#E06C6D"/>
+  </g>
+
+  <!-- Refined minimal academic silhouette -->
+  <g transform="translate(0, 10)">
+    <!-- Head -->
+    <circle cx="200" cy="144" r="46" fill="#0B1120" fill-opacity="0.55" stroke="#E2E8F0" stroke-opacity="0.72" stroke-width="2"/>
+    <circle cx="200" cy="144" r="38" fill="none" stroke="#38B2A0" stroke-opacity="0.28" stroke-width="1"/>
+    <!-- Shoulders / academic collar silhouette -->
+    <path d="M116 290 C122 232, 155 206, 200 206 C245 206, 278 232, 284 290" fill="#0B1120" fill-opacity="0.55" stroke="#E2E8F0" stroke-opacity="0.72" stroke-width="2" stroke-linecap="round"/>
+    <!-- Subtle lapel / V-collar detail -->
+    <path d="M174 210 L200 248 L226 210" fill="none" stroke="#E06C6D" stroke-opacity="0.65" stroke-width="1.75" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Subtle bottom caption badge -->
+  <rect x="116" y="332" width="168" height="28" rx="14" fill="#0B1120" fill-opacity="0.72" stroke="#94A3B8" stroke-opacity="0.28" stroke-width="1"/>
+  <text x="200" y="350" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.2" fill="#CBD5E1">PROFILE PHOTO</text>
+</svg>

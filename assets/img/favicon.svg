@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Academic Portfolio Icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E3557"/>
+    </linearGradient>
+    <linearGradient id="strand" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38B2A0"/>
+      <stop offset="100%" stop-color="#9E2A2B"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="rgba(241,245,249,0.16)" stroke-width="1.5"/>
+  <!-- Minimal stylized DNA / computational node monogram -->
+  <path d="M21 15 C21 26, 43 26, 43 32 C43 38, 21 38, 21 49" fill="none" stroke="#38B2A0" stroke-width="3" stroke-linecap="round"/>
+  <path d="M43 15 C43 26, 21 26, 21 32 C21 38, 43 38, 43 49" fill="none" stroke="#E06C6D" stroke-width="3" stroke-linecap="round"/>
+  <line x1="25" y1="20" x2="39" y2="20" stroke="#F1F5F9" stroke-opacity="0.55" stroke-width="1.75" stroke-linecap="round"/>
+  <line x1="25" y1="44" x2="39" y2="44" stroke="#F1F5F9" stroke-opacity="0.55" stroke-width="1.75" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="3" fill="#F1F5F9"/>
+</svg>
