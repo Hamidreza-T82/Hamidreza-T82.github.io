@@ -1,20 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Academic Portfolio Icon">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Hamidreza Saber — HS Molecular Monogram">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0F172A"/>
-      <stop offset="100%" stop-color="#1E3557"/>
+      <stop offset="0%" stop-color="#060913"/>
+      <stop offset="100%" stop-color="#14233F"/>
     </linearGradient>
-    <linearGradient id="strand" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38B2A0"/>
-      <stop offset="100%" stop-color="#9E2A2B"/>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14B8A6"/>
+      <stop offset="50%" stop-color="#4DBBD5"/>
+      <stop offset="100%" stop-color="#D94646"/>
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#bg)"/>
-  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="rgba(241,245,249,0.16)" stroke-width="1.5"/>
-  <!-- Minimal stylized DNA / computational node monogram -->
-  <path d="M21 15 C21 26, 43 26, 43 32 C43 38, 21 38, 21 49" fill="none" stroke="#38B2A0" stroke-width="3" stroke-linecap="round"/>
-  <path d="M43 15 C43 26, 21 26, 21 32 C21 38, 43 38, 43 49" fill="none" stroke="#E06C6D" stroke-width="3" stroke-linecap="round"/>
-  <line x1="25" y1="20" x2="39" y2="20" stroke="#F1F5F9" stroke-opacity="0.55" stroke-width="1.75" stroke-linecap="round"/>
-  <line x1="25" y1="44" x2="39" y2="44" stroke="#F1F5F9" stroke-opacity="0.55" stroke-width="1.75" stroke-linecap="round"/>
-  <circle cx="32" cy="32" r="3" fill="#F1F5F9"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="url(#ring)" stroke-opacity="0.55" stroke-width="1.6"/>
+  <!-- DNA double-helix accent curves -->
+  <path d="M18 12 C18 24, 46 24, 46 32 C46 40, 18 40, 18 52" fill="none" stroke="#14B8A6" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.9"/>
+  <path d="M46 12 C46 24, 18 24, 18 32 C18 40, 46 40, 46 52" fill="none" stroke="#D94646" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.9"/>
+  <line x1="22" y1="18" x2="42" y2="18" stroke="#4DBBD5" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="22" y1="46" x2="42" y2="46" stroke="#E6AB02" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="11" fill="#0B1325" stroke="rgba(241,245,249,0.22)" stroke-width="1.2"/>
+  <text x="32" y="36.2" text-anchor="middle" font-family="Georgia, Cambria, serif" font-size="12.5" font-weight="700" letter-spacing="0.4" fill="#F8FAFC">HS</text>
 </svg>

@@ -3,37 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- EDIT: Update page title and description with your full name and affiliation -->
-  <title>[Full Name] — Computational Biology, Genetics &amp; Clinical ML</title>
-  <meta name="description" content="Academic portfolio of [Full Name] — Research in Computational Biology, Genetics, Multi-Omics Integration, Mendelian Randomization, and Clinical Machine Learning.">
-  <meta name="author" content="[Full Name]">
-  <meta name="theme-color" content="#0F172A">
+  <title>Hamidreza Saber — Molecular Genetics, Viral Vectors &amp; Computational Genomics</title>
+  <meta name="description" content="Academic portfolio of Hamidreza Saber — B.Sc. Candidate in Cellular &amp; Molecular Biology specializing in HIV-1 lentiviral vectors, CAR-T therapy, and reproducible AI-assisted bioinformatics.">
+  <meta name="author" content="Hamidreza Saber">
+  <meta name="theme-color" content="#060913">
 
-  <!-- Open Graph / Academic Sharing Metadata -->
+  <!-- Open Graph Academic Metadata -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="[Full Name] — Academic Portfolio">
-  <meta property="og:description" content="Computational Biology, Genetics, Clinical Machine Learning, Multi-Omics &amp; Causal Inference.">
+  <meta property="og:title" content="Hamidreza Saber — Molecular Genetics &amp; Computational Genomics">
+  <meta property="og:description" content="B.Sc. Candidate in Cellular &amp; Molecular Biology | HIV-1 Lentiviral Vectors, CAR-T Cell Therapy &amp; AI-Assisted Bioinformatics.">
   <meta property="og:url" content="https://hamidreza-t82.github.io/">
 
-  <!-- Relative SVG favicon (zero external dependency, prevents /favicon.ico 404) -->
+  <!-- Local Icons (Zero External CDN Requests, Prevents /favicon.ico 404) -->
+  <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 
-  <!-- Google Fonts with graceful display=swap & crisp system-font fallbacks in CSS -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
-
-  <!-- Prevent theme flash before first paint; defaults to refined Deep Nature dark theme -->
+  <!-- Synchronous Theme Bootstrap (Prevents Flash of Unstyled Theme) -->
   <script>
     (function () {
       try {
-        var saved = localStorage.getItem('academic-site-theme');
-        var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
-        document.documentElement.setAttribute('data-theme', theme);
-        document.documentElement.classList.add('js-ready');
+        var saved = localStorage.getItem("hs-academic-theme");
+        var theme = saved === "light" || saved === "dark" ? saved : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.classList.add("js-ready");
       } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        document.documentElement.classList.add('js-ready');
+        document.documentElement.setAttribute("data-theme", "dark");
+        document.documentElement.classList.add("js-ready");
       }
     })();
   </script>
@@ -43,29 +38,39 @@
 <body id="top">
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- Sticky Frosted-Glass Navigation -->
+  <!-- =======================================================================
+       FULL-VIEWPORT 3D SCIENTIFIC CANVAS LAYER (Zero-Dependency 60fps Engine)
+       ======================================================================= -->
+  <div class="scene-stage" aria-hidden="true">
+    <canvas id="scene-3d-canvas" class="scene-3d-canvas"></canvas>
+    <div class="canvas-vignette"></div>
+  </div>
+
+  <!-- =======================================================================
+       STICKY GLASSMORPHIC NAVIGATION BAR
+       ======================================================================= -->
   <header class="site-header" id="site-header">
     <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
     <div class="container header-inner">
-      <a href="#top" class="brand" aria-label="Back to top">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
-            <path d="M7 3.5 C7 9, 17 9, 17 12 C17 15, 7 15, 7 20.5"/>
-            <path d="M17 3.5 C17 9, 7 9, 7 12 C7 15, 17 15, 17 20.5" class="brand-strand-accent"/>
-            <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+      <a href="#top" class="brand" aria-label="Hamidreza Saber — Back to top">
+        <span class="brand-monogram" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect x="1" y="1" width="34" height="34" rx="8.5" class="monogram-frame" stroke-width="1.2"/>
+            <path d="M7.5 6.5 C7.5 14, 28.5 14, 28.5 18 C28.5 22, 7.5 22, 7.5 29.5" class="monogram-strand-a" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M28.5 6.5 C28.5 14, 7.5 14, 7.5 18 C7.5 22, 28.5 22, 28.5 29.5" class="monogram-strand-b" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="18" cy="18" r="8.2" class="monogram-core"/>
+            <text x="18" y="21.2" text-anchor="middle" class="monogram-letters">HS</text>
           </svg>
         </span>
-        <!-- EDIT: Replace [Full Name] with your name -->
-        <span class="brand-name">[Full Name]</span>
+        <span class="brand-name" id="brand-name">Hamidreza Saber</span>
       </a>
 
       <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
         <ul class="nav-list">
-          <li><a href="#about" class="nav-link is-active" data-section="about">About</a></li>
           <li><a href="#research" class="nav-link" data-section="research">Research</a></li>
           <li><a href="#projects" class="nav-link" data-section="projects">Projects</a></li>
           <li><a href="#publications" class="nav-link" data-section="publications">Publications</a></li>
-          <li><a href="#background" class="nav-link" data-section="background">Background</a></li>
+          <li><a href="#experience" class="nav-link" data-section="experience">Experience</a></li>
           <li><a href="#skills" class="nav-link" data-section="skills">Skills</a></li>
           <li><a href="#contact" class="nav-link" data-section="contact">Contact</a></li>
         </ul>
@@ -78,15 +83,22 @@
           id="theme-toggle"
           aria-label="Switch to light mode"
           aria-pressed="false"
-          title="Toggle Dark / Light Theme">
-          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.5"/>
+          title="Toggle Obsidian Night / Nature Day Theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"/>
             <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2.5 12h2M19.5 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
           </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
         </button>
+
+        <a href="assets/docs/CV.pdf" class="btn btn-nav-cv" id="nav-cv-link" target="_blank" rel="noopener noreferrer">
+          <span>CV</span>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7M7 7h10v10"/>
+          </svg>
+        </a>
 
         <button
           type="button"
@@ -111,40 +123,51 @@
 
   <main id="main-content">
     <!-- =====================================================================
-         SECTION 1: HERO / PROFILE HEADER
+         SECTION 1: HERO OVER LIVE 3D DNA / RNA DOUBLE HELIX
          ===================================================================== -->
-    <section class="hero section" id="about" aria-labelledby="hero-name">
-      <div class="hero-backdrop" aria-hidden="true"></div>
+    <section class="hero section" id="about" data-scene-target="0" aria-labelledby="hero-name">
       <div class="container hero-grid">
         <div class="hero-content">
-          <div class="hero-status-row">
-            <span class="status-pill">
+          <div class="hero-status-bar">
+            <span class="status-pill" id="hero-status-badge">
               <span class="status-dot" aria-hidden="true"></span>
-              <!-- EDIT: Update current academic status or focus badge -->
-              <span>Computational Biology &amp; Clinical ML</span>
+              <span>Molecular Genetics &bull; Viral Vectors &bull; Computational Genomics</span>
             </span>
-            <span class="orcid-inline-tag" title="ORCID iD">ORCID 0009-0007-7469-8068</span>
           </div>
 
-          <!-- EDIT: Replace [Full Name] with your full academic name -->
-          <h1 class="hero-name" id="hero-name">[Full Name]</h1>
-
-          <!-- EDIT: Replace with your current role, degree, and university/institution -->
-          <p class="hero-role">[Current Role / Degree / University]</p>
-
-          <!-- EDIT: Refine this 2–3 sentence research bio to match your exact focus -->
-          <p class="hero-bio">
-            I develop statistically grounded machine learning and causal inference frameworks for
-            <strong>Computational Biology</strong>, <strong>Genetics</strong>, and
-            <strong>Multi-Omics Integration</strong>. My work bridges biologically informed deep
-            learning with Mendelian randomization and survival modeling to identify mechanistic
-            disease pathways and deliver reproducible, clinically calibrated risk stratification.
+          <h1 class="hero-name" id="hero-name">Hamidreza Saber</h1>
+          <p class="hero-subtitle" id="hero-subtitle">
+            B.Sc. Candidate in Cellular &amp; Molecular Biology | Gene Therapy, CAR-T &amp; AI-Assisted Bioinformatics
           </p>
 
-          <!-- Quick Action Buttons -->
-          <div class="hero-actions" role="group" aria-label="Academic profiles and curriculum vitae">
+          <div class="hero-location-row">
+            <span class="meta-inline">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/>
+                <circle cx="12" cy="11" r="2.2"/>
+              </svg>
+              <span id="hero-location">Ardabil, Iran</span>
+            </span>
+            <span class="meta-divider" aria-hidden="true">&middot;</span>
+            <span class="meta-inline" id="hero-affiliation">Islamic Azad University, Ardabil Branch</span>
+          </div>
+
+          <div class="hero-bio" id="hero-bio">
+            <p>
+              I investigate molecular mechanisms of gene delivery and immune engineering, focusing on
+              HIV-1 lentiviral vector architecture, proviral integration biology, and CAR-T cell
+              therapeutics for hematologic malignancies. In parallel, I build reproducible
+              computational genomics, pathway-aware deep learning, and causal inference pipelines in
+              Python and R to connect multi-tissue transcriptomics with rigorous clinical risk
+              stratification. My work bridges bench-level molecular genetics with cryptographically
+              auditable statistical workflows designed for transparent scientific translation.
+            </p>
+          </div>
+
+          <!-- Action Row (Hydrated from assets/js/site-data.js) -->
+          <div class="hero-actions" id="hero-actions" role="group" aria-label="Academic profiles and CV">
             <a href="assets/docs/CV.pdf" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                 <polyline points="14 2 14 8 20 8"/>
                 <line x1="12" y1="18" x2="12" y2="12"/>
@@ -152,952 +175,416 @@
               </svg>
               <span>Download CV</span>
             </a>
-
-            <a href="https://github.com/Hamidreza-T82" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-                <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.27 10.27 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/>
-              </svg>
-              <span>GitHub</span>
-            </a>
-
-            <a href="https://scholar.google.com/citations?user=UIdVt1QAAAAJ&hl=en" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M22 10L12 5 2 10l10 5 10-5z"/>
-                <path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/>
-              </svg>
-              <span>Google Scholar</span>
-            </a>
-
-            <a href="https://orcid.org/0009-0007-7469-8068" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                <circle cx="12" cy="12" r="9.5"/>
-                <circle cx="8.5" cy="8.2" r="0.9" fill="currentColor" stroke="none"/>
-                <line x1="8.5" y1="10.8" x2="8.5" y2="16.2" stroke-linecap="round"/>
-                <path d="M12 16.2V10.8h2.2a2.7 2.7 0 0 1 0 5.4H12z" stroke-linejoin="round"/>
-              </svg>
-              <span>ORCID</span>
-            </a>
-
-            <a href="https://www.linkedin.com/in/hamidreza-saber/" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
-              </svg>
-              <span>LinkedIn</span>
-            </a>
-
-            <div class="btn-split" role="group" aria-label="Email contact">
-              <a href="mailto:hamidreza.saber1382@gmail.com" class="btn btn-secondary btn-split-main">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="5" width="18" height="14" rx="2"/>
-                  <polyline points="3 7 12 13 21 7"/>
-                </svg>
-                <span>Email</span>
-              </a>
-              <button
-                type="button"
-                class="btn btn-secondary btn-split-copy"
-                data-copy-email="hamidreza.saber1382@gmail.com"
-                aria-label="Copy email address hamidreza.saber1382@gmail.com"
-                title="Copy email address">
-                <svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2"/>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                </svg>
-                <svg class="icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="20 6 9 17 4 12"/>
-                </svg>
-              </button>
-            </div>
+            <a href="https://github.com/Hamidreza-T82" class="btn btn-glass" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://www.linkedin.com/in/hamidreza-saber/" class="btn btn-glass" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://scholar.google.com/citations?user=UIdVt1QAAAAJ&amp;hl=en" class="btn btn-glass" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+            <a href="https://orcid.org/0009-0007-7469-8068" class="btn btn-glass" target="_blank" rel="noopener noreferrer">ORCID</a>
+            <button type="button" class="btn btn-glass" data-copy-email="hamidreza.saber1382@gmail.com">
+              <span class="copy-label">Copy Email</span>
+            </button>
           </div>
         </div>
 
-        <!-- Profile Portrait Column -->
-        <aside class="hero-profile-card" aria-label="Profile portrait and affiliation summary">
-          <div class="portrait-frame">
-            <!--
-              EDIT: To use your own portrait photo:
-              1. Place your image at: assets/img/profile.jpg
-              2. Change src="assets/img/avatar-placeholder.svg" below to src="assets/img/profile.jpg"
-            -->
+        <!-- Floating 3D-Tilt Glass Profile / Research Metrics Card -->
+        <aside class="hero-profile-card glass-card tilt-card" aria-label="Researcher profile card">
+          <div class="tilt-sheen" aria-hidden="true"></div>
+          <div class="portrait-wrap">
             <img
+              id="hero-portrait"
               src="assets/img/avatar-placeholder.svg"
-              alt="Portrait of [Full Name]"
+              alt="Portrait of Hamidreza Saber"
               width="280"
               height="280"
               class="portrait-img"
               loading="eager"
               decoding="async">
+            <span class="portrait-chip">3D Interactive Lab</span>
           </div>
-          <dl class="profile-meta">
-            <div class="profile-meta-row">
-              <dt>Affiliation</dt>
-              <!-- EDIT: Update institution / department -->
-              <dd>[Department / University]</dd>
+
+          <div class="profile-metrics" id="hero-metrics">
+            <div class="metric-tile">
+              <span class="metric-val">6</span>
+              <span class="metric-lbl">Research Tracks</span>
             </div>
-            <div class="profile-meta-row">
-              <dt>Location</dt>
-              <!-- EDIT: Update city & country -->
-              <dd>[City, Country]</dd>
+            <div class="metric-tile">
+              <span class="metric-val">SHA-256</span>
+              <span class="metric-lbl">Open-Source Multi-Omics</span>
             </div>
-            <div class="profile-meta-row">
-              <dt>Focus</dt>
-              <dd>Multi-Omics · Causal ML</dd>
+            <div class="metric-tile">
+              <span class="metric-val">3</span>
+              <span class="metric-lbl">Languages</span>
             </div>
-          </dl>
+          </div>
+
+          <div class="profile-card-footer">
+            <span class="orcid-foot-label">ORCID</span>
+            <a
+              id="hero-orcid-chip"
+              href="https://orcid.org/0009-0007-7469-8068"
+              class="orcid-foot-val"
+              target="_blank"
+              rel="noopener noreferrer">0009-0007-7469-8068</a>
+          </div>
         </aside>
       </div>
     </section>
 
     <!-- =====================================================================
-         SECTION 2: RESEARCH INTERESTS
+         SECTION 2: RESEARCH INTERESTS (6 3D-TILT BENTO CARDS -> SCENE 1 CAPSID)
          ===================================================================== -->
-    <section class="section" id="research" aria-labelledby="research-heading">
+    <section class="section" id="research" data-scene-target="1" aria-labelledby="research-heading">
       <div class="container">
         <div class="section-header reveal">
-          <p class="section-eyebrow">01 / Research Agenda</p>
+          <p class="section-eyebrow">01 / Molecular &amp; Computational Agenda</p>
           <h2 class="section-title" id="research-heading">Research Interests</h2>
           <p class="section-subtitle">
-            Methodological and translational inquiries at the intersection of statistical genetics,
-            mechanistic deep learning, and reproducible clinical modeling.
+            Six complementary scientific tracks spanning HIV-1 lentiviral delivery engineering,
+            CAR-T cellular immunotherapy, and biologically informed computational genomics.
           </p>
         </div>
 
-        <div class="research-grid">
-          <article class="research-card reveal">
-            <div class="research-icon" aria-hidden="true">
-              <svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="6" cy="9" r="2.2"/>
-                <circle cx="6" cy="23" r="2.2"/>
-                <circle cx="16" cy="6" r="2.2"/>
-                <circle cx="16" cy="16" r="2.4"/>
-                <circle cx="16" cy="26" r="2.2"/>
-                <circle cx="26" cy="11" r="2.2"/>
-                <circle cx="26" cy="21" r="2.2"/>
-                <path d="M8.1 8.4L13.9 6.6M8.1 10.2L13.9 14.8M8.1 21.8L13.9 17.2M8.1 23.6L13.9 25.4M18.2 7L23.9 10.1M18.4 15.2L23.9 12M18.4 16.8L23.9 20M18.2 25L23.9 21.9"/>
-              </svg>
-            </div>
-            <h3 class="card-title">Biologically Informed Deep Learning</h3>
-            <p class="card-text">
-              Sparse neural architectures constrained by curated Reactome/KEGG pathway ontologies to
-              yield interpretable gene-to-pathway attributions and robust generalization across cohorts.
-            </p>
+        <div class="bento-grid" id="research-grid">
+          <!-- Static semantic fallback; dynamically hydrated from assets/js/site-data.js -->
+          <article class="glass-card tilt-card research-card reveal">
+            <h3 class="card-title">Lentiviral Vector Engineering (HIV-1)</h3>
+            <p class="card-text">Design, structural optimization, and safety of next-generation lentiviral delivery platforms.</p>
           </article>
-
-          <article class="research-card reveal">
-            <div class="research-icon research-icon--teal" aria-hidden="true">
-              <svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 4 C9 12, 23 12, 23 16 C23 20, 9 20, 9 28"/>
-                <path d="M23 4 C23 12, 9 12, 9 16 C9 20, 23 20, 23 28"/>
-                <line x1="11.5" y1="8" x2="20.5" y2="8"/>
-                <line x1="13" y1="12" x2="19" y2="12"/>
-                <line x1="13" y1="20" x2="19" y2="20"/>
-                <line x1="11.5" y1="24" x2="20.5" y2="24"/>
-              </svg>
-            </div>
-            <h3 class="card-title">Multi-Tissue Transcriptomics &amp; Genomics</h3>
-            <p class="card-text">
-              Cross-tissue RNA-seq integration, cis/trans-eQTL prioritization, colocalization, and
-              polygenic architecture analysis across metabolic and complex polygenic traits.
-            </p>
+          <article class="glass-card tilt-card research-card reveal">
+            <h3 class="card-title">Gene Therapy &amp; Genetic Modification Systems</h3>
+            <p class="card-text">Viral and non-viral delivery paradigms for durable therapeutic gene modulation.</p>
           </article>
-
-          <article class="research-card reveal">
-            <div class="research-icon research-icon--crimson" aria-hidden="true">
-              <svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3.5" y="13" width="6.5" height="6" rx="1.5"/>
-                <circle cx="16.5" cy="7.5" r="3"/>
-                <rect x="13" y="21.5" width="7" height="6" rx="1.5"/>
-                <circle cx="26.5" cy="16" r="3"/>
-                <path d="M10 14.5L13.8 9.8M10 17.5L13 22.5M19.3 8.8L24.1 13.8M20 23.5L24.2 18.4"/>
-                <path d="M16.5 10.5v11" stroke-dasharray="2.5 2.5"/>
-              </svg>
-            </div>
-            <h3 class="card-title">Mendelian Randomization &amp; Causal Inference</h3>
-            <p class="card-text">
-              Two-sample and multivariable Mendelian randomization, horizontal pleiotropy diagnostics,
-              and triangulation of observational omics signatures with germline genetic evidence.
-            </p>
+          <article class="glass-card tilt-card research-card reveal">
+            <h3 class="card-title">CAR-T Cell Therapy &amp; Hematologic Malignancies</h3>
+            <p class="card-text">Engineered T-cell therapeutics targeting leukemia and lymphoma microenvironments.</p>
           </article>
-
-          <article class="research-card reveal">
-            <div class="research-icon research-icon--navy" aria-hidden="true">
-              <svg viewBox="0 0 32 32" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4.5 5v22h23"/>
-                <path d="M4.5 8h6v3.5h5.5V15h5v3.5h5.5"/>
-                <path d="M4.5 8h4v6h4.5v4.5h4.5V22h9" stroke-dasharray="2.5 2.5"/>
-              </svg>
-            </div>
-            <h3 class="card-title">Clinical Triage &amp; Survival Modeling</h3>
-            <p class="card-text">
-              Time-to-event risk prediction, competing-risk survival frameworks, rigorous external
-              calibration auditing, and cryptographically verified reproducible analysis workflows.
-            </p>
+          <article class="glass-card tilt-card research-card reveal">
+            <h3 class="card-title">HIV-1 Molecular Pathogenesis, Integration &amp; Latency</h3>
+            <p class="card-text">Proviral integration dynamics, transcriptional silencing, and persistence mechanisms.</p>
+          </article>
+          <article class="glass-card tilt-card research-card reveal">
+            <h3 class="card-title">Computational Genomics &amp; AI-Assisted Bioinformatics</h3>
+            <p class="card-text">Biologically constrained deep learning, multi-tissue transcriptomics, and statistical genetics in Python &amp; R.</p>
+          </article>
+          <article class="glass-card tilt-card research-card reveal">
+            <h3 class="card-title">Pharmacogenomics &amp; Translational Oncology</h3>
+            <p class="card-text">Precision biomarker stratification bridging bench pharmacology to clinical outcomes.</p>
           </article>
         </div>
       </div>
     </section>
 
     <!-- =====================================================================
-         SECTION 3: FEATURED PROJECTS & OPEN-SOURCE SOFTWARE
+         SECTION 3: FEATURED PROJECTS & OPEN-SOURCE SOFTWARE (-> SCENE 2 MANIFOLD)
          ===================================================================== -->
-    <section class="section section--tinted" id="projects" aria-labelledby="projects-heading">
+    <section class="section" id="projects" data-scene-target="2" aria-labelledby="projects-heading">
       <div class="container">
         <div class="section-header-bar reveal">
           <div>
-            <p class="section-eyebrow">02 / Open-Source Software &amp; Pipelines</p>
+            <p class="section-eyebrow">02 / Open-Source Software &amp; Computational Studies</p>
             <h2 class="section-title" id="projects-heading">Featured Projects</h2>
           </div>
 
-          <!-- Interactive Project Filter Pills -->
-          <div class="filter-bar" role="group" aria-label="Filter projects by domain" data-filter-group="projects">
+          <div class="filter-bar" id="project-filters" role="group" aria-label="Filter projects by domain">
             <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">All</button>
-            <button type="button" class="filter-pill" data-filter="machine-learning" aria-pressed="false">Machine Learning</button>
-            <button type="button" class="filter-pill" data-filter="multi-omics" aria-pressed="false">Multi-Omics</button>
-            <button type="button" class="filter-pill" data-filter="genetics" aria-pressed="false">Genetics</button>
-            <button type="button" class="filter-pill" data-filter="causal-inference" aria-pressed="false">Causal Inference</button>
+            <button type="button" class="filter-pill" data-filter="multi-omics-ml" aria-pressed="false">Multi-Omics &amp; ML</button>
+            <button type="button" class="filter-pill" data-filter="gene-therapy" aria-pressed="false">Gene Therapy</button>
+            <button type="button" class="filter-pill" data-filter="bioinformatics" aria-pressed="false">Bioinformatics</button>
           </div>
         </div>
 
-        <p class="filter-status" id="projects-filter-status" aria-live="polite">
-          Showing 4 of 4 projects
-        </p>
+        <p class="filter-status" id="projects-filter-status" aria-live="polite">Showing 3 of 3 projects</p>
 
         <div class="projects-grid" id="projects-grid">
-          <!-- FLAGSHIP FEATURED PROJECT CARD -->
-          <article
-            class="project-card project-card--featured reveal"
-            data-categories="machine-learning multi-omics genetics causal-inference">
-            <div class="project-card-top">
-              <div class="project-badges">
-                <span class="badge badge--featured">Flagship Open-Source Framework</span>
-                <span class="badge badge--mono">SHA-256 Verified</span>
-              </div>
-              <a
-                href="https://github.com/Hamidreza-T82/T2D-PathwayAware-MultiOmics"
-                class="project-ext-icon"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open T2D-PathwayAware-MultiOmics on GitHub">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                  <polyline points="15 3 21 3 21 9"/>
-                  <line x1="10" y1="14" x2="21" y2="3"/>
-                </svg>
-              </a>
-            </div>
-
+          <!-- Static semantic fallback for flagship repo; hydrated from assets/js/site-data.js -->
+          <article class="glass-card tilt-card project-card project-card--featured reveal">
             <h3 class="project-title">
-              <a
-                href="https://github.com/Hamidreza-T82/T2D-PathwayAware-MultiOmics"
-                target="_blank"
-                rel="noopener noreferrer">
+              <a href="https://github.com/Hamidreza-T82/T2D-PathwayAware-MultiOmics" target="_blank" rel="noopener noreferrer">
                 T2D-PathwayAware-MultiOmics
               </a>
             </h3>
-
-            <!-- EDIT: Adjust description to highlight exact dataset / benchmark milestones -->
             <p class="project-desc">
-              End-to-end pathway-constrained deep multi-omics architecture for Type 2 Diabetes
-              mechanistic discovery and prognostic risk stratification. Integrates biologically
-              masked PyTorch representations with two-sample Mendelian randomization causal validation
-              and time-to-event survival modeling under a deterministic, SHA-256 auditable execution pipeline.
+              Five-layer computational study spanning multi-cycle US NHANES (2011&ndash;2023), 6-pillar
+              pathway-aware BINN with Mondrian split-conformal triage, human islet/adipose
+              transcriptomics (GSE164416, GSE159984, GSE70353), two-sample/MVMR, and multi-continent
+              survival (N &gt; 231,000) with end-to-end SHA-256 provenance.
             </p>
-
-            <ul class="tag-list" aria-label="Technologies and methods">
-              <li class="tag tag--accent">PyTorch</li>
-              <li class="tag">Multi-Omics</li>
-              <li class="tag">Mendelian Randomization</li>
-              <li class="tag">Survival Analysis</li>
-              <li class="tag tag--teal">SHA-256 Reproducible</li>
-            </ul>
-
-            <div class="project-links">
-              <a
-                href="https://github.com/Hamidreza-T82/T2D-PathwayAware-MultiOmics"
-                class="text-link"
-                target="_blank"
-                rel="noopener noreferrer">
-                <span>View Repository</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
-              <a
-                href="https://github.com/Hamidreza-T82/T2D-PathwayAware-MultiOmics#readme"
-                class="text-link text-link--muted"
-                target="_blank"
-                rel="noopener noreferrer">
-                <span>Documentation &amp; Reproducibility Protocol</span>
-              </a>
-            </div>
-          </article>
-
-          <!-- EDITABLE PROJECT CARD 2 -->
-          <article
-            class="project-card reveal"
-            data-categories="multi-omics genetics">
-            <div class="project-card-top">
-              <span class="badge badge--subtle">Editable Project</span>
-              <!-- EDIT: Replace with specific repository URL -->
-              <a
-                href="https://github.com/Hamidreza-T82"
-                class="project-ext-icon"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open project on GitHub">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                  <polyline points="15 3 21 3 21 9"/>
-                  <line x1="10" y1="14" x2="21" y2="3"/>
-                </svg>
-              </a>
-            </div>
-
-            <!-- EDIT: Replace placeholder project title and summary -->
-            <h3 class="project-title">
-              <a href="https://github.com/Hamidreza-T82" target="_blank" rel="noopener noreferrer">
-                [Multi-Tissue eQTL &amp; Colocalization Pipeline]
-              </a>
-            </h3>
-
-            <p class="project-desc">
-              [Automated cross-tissue transcriptomic harmonization and Bayesian colocalization
-              workflow linking GWAS risk loci to tissue-specific cis-regulatory mechanisms across
-              metabolic tissues.]
-            </p>
-
-            <ul class="tag-list" aria-label="Technologies and methods">
-              <li class="tag">Genetics</li>
-              <li class="tag">Multi-Omics</li>
-              <li class="tag">eQTL / Coloc</li>
-              <li class="tag">Python &amp; R</li>
-            </ul>
-
-            <div class="project-links">
-              <a href="https://github.com/Hamidreza-T82" class="text-link" target="_blank" rel="noopener noreferrer">
-                <span>Source Code</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
-            </div>
-          </article>
-
-          <!-- EDITABLE PROJECT CARD 3 -->
-          <article
-            class="project-card reveal"
-            data-categories="genetics causal-inference">
-            <div class="project-card-top">
-              <span class="badge badge--subtle">Editable Project</span>
-              <!-- EDIT: Replace with specific repository URL -->
-              <a
-                href="https://github.com/Hamidreza-T82"
-                class="project-ext-icon"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open project on GitHub">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                  <polyline points="15 3 21 3 21 9"/>
-                  <line x1="10" y1="14" x2="21" y2="3"/>
-                </svg>
-              </a>
-            </div>
-
-            <!-- EDIT: Replace placeholder project title and summary -->
-            <h3 class="project-title">
-              <a href="https://github.com/Hamidreza-T82" target="_blank" rel="noopener noreferrer">
-                [Causal MR Sensitivity &amp; Target Audit Suite]
-              </a>
-            </h3>
-
-            <p class="project-desc">
-              [Standardized two-sample and multivariable Mendelian randomization benchmark featuring
-              IVW, MR-Egger, weighted median, Steiger directionality, and horizontal pleiotropy
-              diagnostics for druggable target triage.]
-            </p>
-
-            <ul class="tag-list" aria-label="Technologies and methods">
-              <li class="tag">Causal Inference</li>
-              <li class="tag">Genetics</li>
-              <li class="tag">TwoSampleMR</li>
-              <li class="tag">GWAS</li>
-            </ul>
-
-            <div class="project-links">
-              <a href="https://github.com/Hamidreza-T82" class="text-link" target="_blank" rel="noopener noreferrer">
-                <span>Source Code</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
-            </div>
-          </article>
-
-          <!-- EDITABLE PROJECT CARD 4 -->
-          <article
-            class="project-card reveal"
-            data-categories="machine-learning">
-            <div class="project-card-top">
-              <span class="badge badge--subtle">Editable Project</span>
-              <!-- EDIT: Replace with specific repository URL -->
-              <a
-                href="https://github.com/Hamidreza-T82"
-                class="project-ext-icon"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open project on GitHub">
-                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                  <polyline points="15 3 21 3 21 9"/>
-                  <line x1="10" y1="14" x2="21" y2="3"/>
-                </svg>
-              </a>
-            </div>
-
-            <!-- EDIT: Replace placeholder project title and summary -->
-            <h3 class="project-title">
-              <a href="https://github.com/Hamidreza-T82" target="_blank" rel="noopener noreferrer">
-                [Clinical Triage &amp; Deep Survival Calibration Toolkit]
-              </a>
-            </h3>
-
-            <p class="project-desc">
-              [Comparative evaluation toolkit for deep survival networks and penalized Cox models,
-              providing time-dependent AUC, integrated Brier scores, decision-curve clinical utility,
-              and SHAP attribution reports.]
-            </p>
-
-            <ul class="tag-list" aria-label="Technologies and methods">
-              <li class="tag">Machine Learning</li>
-              <li class="tag">PyTorch</li>
-              <li class="tag">Survival Analysis</li>
-              <li class="tag">Clinical AI</li>
-            </ul>
-
-            <div class="project-links">
-              <a href="https://github.com/Hamidreza-T82" class="text-link" target="_blank" rel="noopener noreferrer">
-                <span>Source Code</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
-            </div>
           </article>
         </div>
       </div>
     </section>
 
     <!-- =====================================================================
-         SECTION 4: PUBLICATIONS & PREPRINTS
+         SECTION 4: PUBLICATIONS, PREPRINTS & PRESENTATIONS (-> SCENE 3 LATTICE)
          ===================================================================== -->
-    <section class="section" id="publications" aria-labelledby="publications-heading">
+    <section class="section" id="publications" data-scene-target="3" aria-labelledby="publications-heading">
       <div class="container">
         <div class="section-header-bar reveal">
           <div>
-            <p class="section-eyebrow">03 / Peer-Reviewed &amp; Preprint Archive</p>
-            <h2 class="section-title" id="publications-heading">Publications &amp; Preprints</h2>
+            <p class="section-eyebrow">03 / Manuscripts, Reviews &amp; Presentations</p>
+            <h2 class="section-title" id="publications-heading">Publications &amp; Presentations</h2>
           </div>
 
           <a
-            href="https://scholar.google.com/citations?user=UIdVt1QAAAAJ&hl=en"
-            class="scholar-header-link"
+            id="pub-scholar-link"
+            href="https://scholar.google.com/citations?user=UIdVt1QAAAAJ&amp;hl=en"
+            class="scholar-pill-link"
             target="_blank"
             rel="noopener noreferrer">
-            <span>Google Scholar Profile</span>
+            <span>Google Scholar Archive</span>
             <span aria-hidden="true">&nearr;</span>
           </a>
         </div>
 
         <div class="pub-controls reveal">
-          <div class="filter-bar" role="group" aria-label="Filter publications by topic" data-filter-group="publications">
+          <div class="filter-bar" id="publication-filters" role="group" aria-label="Filter publications and presentations">
             <button type="button" class="filter-pill is-active" data-filter="all" aria-pressed="true">All</button>
-            <button type="button" class="filter-pill" data-filter="machine-learning" aria-pressed="false">Machine Learning</button>
-            <button type="button" class="filter-pill" data-filter="multi-omics" aria-pressed="false">Multi-Omics</button>
-            <button type="button" class="filter-pill" data-filter="genetics" aria-pressed="false">Genetics</button>
-            <button type="button" class="filter-pill" data-filter="causal-inference" aria-pressed="false">Causal Inference</button>
+            <button type="button" class="filter-pill" data-filter="gene-therapy" aria-pressed="false">Gene Therapy &amp; Viral Vectors</button>
+            <button type="button" class="filter-pill" data-filter="regenerative-biology" aria-pressed="false">Regenerative Biology</button>
+            <button type="button" class="filter-pill" data-filter="presentations" aria-pressed="false">Posters &amp; Presentations</button>
           </div>
           <p class="filter-status filter-status--inline" id="publications-filter-status" aria-live="polite">
-            Showing 3 of 3 entries
+            Showing 5 of 5 items
           </p>
         </div>
 
-        <ol class="pub-list" id="publications-list">
-          <!-- PUBLICATION ENTRY 1 (Editable) -->
-          <li
-            class="pub-item reveal"
-            data-categories="machine-learning multi-omics genetics causal-inference"
-            data-pub-id="t2d-pathway-multiomics-2026"
-            data-pub-title="Pathway-Aware Multi-Omics Deep Learning and Mendelian Randomization for Type 2 Diabetes Risk Stratification"
-            data-pub-citation="[Full Name], [Co-Author A.], &amp; [Co-Author B.] (2026). Pathway-Aware Multi-Omics Deep Learning and Mendelian Randomization for Type 2 Diabetes Risk Stratification. [Preprint / Target Venue].">
-            <div class="pub-year" aria-label="Publication year">2026</div>
-            <div class="pub-body">
-              <div class="pub-meta-top">
-                <span class="pub-badge pub-badge--preprint">Preprint / Manuscript</span>
-                <span class="pub-venue">[bioRxiv / Target Journal Name]</span>
-              </div>
-
-              <!-- EDIT: Replace with final publication title -->
-              <h3 class="pub-title">
-                [Pathway-Aware Multi-Omics Deep Learning and Mendelian Randomization for Type 2 Diabetes Risk Stratification]
-              </h3>
-
-              <!-- EDIT: Update author list (keep your name inside <strong class="author-self">) -->
-              <p class="pub-authors">
-                <strong class="author-self">[Full Name]</strong>, [Co-Author A.], [Co-Author B.]
-              </p>
-
-              <div class="pub-actions">
-                <!-- EDIT: Replace href with final Paper/Preprint URL and remove data-placeholder-label -->
-                <a
-                  href="#publications"
-                  class="pub-btn pub-btn--placeholder"
-                  data-placeholder-label="Paper / Preprint PDF URL">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
-                  </svg>
-                  <span>Paper</span>
-                </a>
-
-                <a
-                  href="https://github.com/Hamidreza-T82/T2D-PathwayAware-MultiOmics"
-                  class="pub-btn"
-                  target="_blank"
-                  rel="noopener noreferrer">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="16 18 22 12 16 6"/>
-                    <polyline points="8 6 2 12 8 18"/>
-                  </svg>
-                  <span>Code</span>
-                </a>
-
-                <!-- EDIT: Replace href with https://doi.org/10.xxxx/... and remove data-placeholder-label -->
-                <a
-                  href="#publications"
-                  class="pub-btn pub-btn--placeholder"
-                  data-placeholder-label="DOI URL (https://doi.org/...)">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                  </svg>
-                  <span>DOI</span>
-                </a>
-
-                <button type="button" class="pub-btn pub-btn--cite" data-open-bibtex="t2d-pathway-multiomics-2026">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/>
-                    <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>
-                  </svg>
-                  <span>Copy BibTeX</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Editable BibTeX payload consumed by the citation modal -->
-            <template class="bibtex-template">@article{author2026t2dpathway,
-  author  = {[Full Name] and [Co-Author A.] and [Co-Author B.]},
-  title   = {Pathway-Aware Multi-Omics Deep Learning and Mendelian Randomization for Type 2 Diabetes Risk Stratification},
-  journal = {[bioRxiv / Target Journal Name]},
-  year    = {2026},
-  url     = {https://github.com/Hamidreza-T82/T2D-PathwayAware-MultiOmics},
-  note    = {SHA-256 Reproducible Codebase Available}
-}</template>
-          </li>
-
-          <!-- PUBLICATION ENTRY 2 (Editable) -->
-          <li
-            class="pub-item reveal"
-            data-categories="genetics multi-omics causal-inference"
-            data-pub-id="multitissue-mr-2025"
-            data-pub-title="Cross-Tissue Transcriptomic Integration and Causal Variant Prioritization in Complex Metabolic Traits"
-            data-pub-citation="[Full Name] &amp; [Co-Author C.] (2025). Cross-Tissue Transcriptomic Integration and Causal Variant Prioritization in Complex Metabolic Traits. [Journal / Conference Venue].">
-            <div class="pub-year" aria-label="Publication year">2025</div>
-            <div class="pub-body">
-              <div class="pub-meta-top">
-                <span class="pub-badge pub-badge--review">Under Review</span>
-                <span class="pub-venue">[Journal / Venue Name]</span>
-              </div>
-
-              <!-- EDIT: Replace with your publication title -->
-              <h3 class="pub-title">
-                [Cross-Tissue Transcriptomic Integration and Causal Variant Prioritization in Complex Metabolic Traits]
-              </h3>
-
-              <!-- EDIT: Update author list -->
-              <p class="pub-authors">
-                <strong class="author-self">[Full Name]</strong>, [Co-Author C.]
-              </p>
-
-              <div class="pub-actions">
-                <a
-                  href="#publications"
-                  class="pub-btn pub-btn--placeholder"
-                  data-placeholder-label="Paper / Preprint PDF URL">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
-                  </svg>
-                  <span>Paper</span>
-                </a>
-
-                <a
-                  href="https://github.com/Hamidreza-T82"
-                  class="pub-btn"
-                  target="_blank"
-                  rel="noopener noreferrer">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="16 18 22 12 16 6"/>
-                    <polyline points="8 6 2 12 8 18"/>
-                  </svg>
-                  <span>Code</span>
-                </a>
-
-                <a
-                  href="#publications"
-                  class="pub-btn pub-btn--placeholder"
-                  data-placeholder-label="DOI URL (https://doi.org/...)">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                  </svg>
-                  <span>DOI</span>
-                </a>
-
-                <button type="button" class="pub-btn pub-btn--cite" data-open-bibtex="multitissue-mr-2025">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/>
-                    <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>
-                  </svg>
-                  <span>Copy BibTeX</span>
-                </button>
-              </div>
-            </div>
-
-            <template class="bibtex-template">@article{author2025multitissue,
-  author  = {[Full Name] and [Co-Author C.]},
-  title   = {Cross-Tissue Transcriptomic Integration and Causal Variant Prioritization in Complex Metabolic Traits},
-  journal = {[Journal / Venue Name]},
-  year    = {2025},
-  note    = {Under Review}
-}</template>
-          </li>
-
-          <!-- PUBLICATION ENTRY 3 (Editable) -->
-          <li
-            class="pub-item reveal"
-            data-categories="machine-learning"
-            data-pub-id="clinical-survival-triage-2024"
-            data-pub-title="Calibrated Machine Learning Models for Clinical Triage and Longitudinal Survival Prediction"
-            data-pub-citation="[Co-Author D.], [Full Name], &amp; [Senior Author E.] (2024). Calibrated Machine Learning Models for Clinical Triage and Longitudinal Survival Prediction. [Journal / Conference Proceedings].">
-            <div class="pub-year" aria-label="Publication year">2024</div>
-            <div class="pub-body">
-              <div class="pub-meta-top">
-                <span class="pub-badge pub-badge--journal">Journal Article</span>
-                <span class="pub-venue">[Journal / Conference Proceedings]</span>
-              </div>
-
-              <!-- EDIT: Replace with your publication title -->
-              <h3 class="pub-title">
-                [Calibrated Machine Learning Models for Clinical Triage and Longitudinal Survival Prediction]
-              </h3>
-
-              <!-- EDIT: Update author list -->
-              <p class="pub-authors">
-                [Co-Author D.], <strong class="author-self">[Full Name]</strong>, [Senior Author E.]
-              </p>
-
-              <div class="pub-actions">
-                <a
-                  href="#publications"
-                  class="pub-btn pub-btn--placeholder"
-                  data-placeholder-label="Paper PDF URL">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                    <polyline points="14 2 14 8 20 8"/>
-                  </svg>
-                  <span>Paper</span>
-                </a>
-
-                <a
-                  href="https://github.com/Hamidreza-T82"
-                  class="pub-btn"
-                  target="_blank"
-                  rel="noopener noreferrer">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="16 18 22 12 16 6"/>
-                    <polyline points="8 6 2 12 8 18"/>
-                  </svg>
-                  <span>Code</span>
-                </a>
-
-                <a
-                  href="#publications"
-                  class="pub-btn pub-btn--placeholder"
-                  data-placeholder-label="DOI URL (https://doi.org/...)">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                  </svg>
-                  <span>DOI</span>
-                </a>
-
-                <button type="button" class="pub-btn pub-btn--cite" data-open-bibtex="clinical-survival-triage-2024">
-                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/>
-                    <path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>
-                  </svg>
-                  <span>Copy BibTeX</span>
-                </button>
-              </div>
-            </div>
-
-            <template class="bibtex-template">@article{coauthor2024clinicaltriage,
-  author  = {[Co-Author D.] and [Full Name] and [Senior Author E.]},
-  title   = {Calibrated Machine Learning Models for Clinical Triage and Longitudinal Survival Prediction},
-  journal = {[Journal / Conference Proceedings]},
-  year    = {2024},
-  doi     = {[10.xxxx/placeholder]}
-}</template>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- =====================================================================
-         SECTION 5: EDUCATION, EXPERIENCE & HONORS
-         ===================================================================== -->
-    <section class="section section--tinted" id="background" aria-labelledby="background-heading">
-      <div class="container">
-        <div class="section-header reveal">
-          <p class="section-eyebrow">04 / Curriculum Vitae Highlights</p>
-          <h2 class="section-title" id="background-heading">Education, Experience &amp; Honors</h2>
-          <p class="section-subtitle">
-            Academic training, research appointments, scholarly service, and recognitions.
-            Full records are available in the <a href="assets/docs/CV.pdf" class="inline-link" target="_blank" rel="noopener noreferrer">PDF CV</a>.
-          </p>
-        </div>
-
-        <div class="timeline-columns">
-          <!-- Column 1: Education & Research Experience -->
-          <div class="timeline-col">
-            <div class="timeline-group reveal">
-              <h3 class="timeline-group-title">
-                <span class="timeline-accent-bar timeline-accent-bar--crimson" aria-hidden="true"></span>
-                Education
-              </h3>
-
-              <ol class="timeline">
-                <li class="timeline-item">
-                  <span class="timeline-node" aria-hidden="true"></span>
-                  <div class="timeline-date">[YYYY &ndash; Present]</div>
-                  <h4 class="timeline-role">[Degree, e.g., B.Sc. / M.Sc. in Biomedical Engineering / Bioinformatics / Genetics]</h4>
-                  <p class="timeline-org">[University Name] &middot; [City, Country]</p>
-                  <p class="timeline-detail">
-                    [Thesis / Specialization: Computational Genomics &amp; Statistical Machine Learning. GPA: X.XX / 4.00.]
-                  </p>
-                </li>
-
-                <li class="timeline-item">
-                  <span class="timeline-node" aria-hidden="true"></span>
-                  <div class="timeline-date">[YYYY &ndash; YYYY]</div>
-                  <h4 class="timeline-role">[Prior Academic Program / Visiting Training]</h4>
-                  <p class="timeline-org">[Institution / Department Name]</p>
-                  <p class="timeline-detail">
-                    [Core coursework in Statistical Inference, Molecular Genetics, Algorithms, and Probability Theory.]
-                  </p>
-                </li>
-              </ol>
-            </div>
-
-            <div class="timeline-group reveal">
-              <h3 class="timeline-group-title">
-                <span class="timeline-accent-bar timeline-accent-bar--teal" aria-hidden="true"></span>
-                Research Experience
-              </h3>
-
-              <ol class="timeline">
-                <li class="timeline-item">
-                  <span class="timeline-node timeline-node--teal" aria-hidden="true"></span>
-                  <div class="timeline-date">[YYYY &ndash; Present]</div>
-                  <h4 class="timeline-role">[Computational Biology &amp; ML Researcher]</h4>
-                  <p class="timeline-org">[Lab / Research Group / Independent Research]</p>
-                  <p class="timeline-detail">
-                    [Led end-to-end design of pathway-aware multi-omics deep learning pipelines, Mendelian
-                    randomization triangulation, and SHA-256 reproducible survival modeling for Type 2 Diabetes.]
-                  </p>
-                </li>
-
-                <li class="timeline-item">
-                  <span class="timeline-node timeline-node--teal" aria-hidden="true"></span>
-                  <div class="timeline-date">[YYYY &ndash; YYYY]</div>
-                  <h4 class="timeline-role">[Undergraduate / Graduate Research Assistant]</h4>
-                  <p class="timeline-org">[Laboratory / University Department]</p>
-                  <p class="timeline-detail">
-                    [Analyzed bulk and multi-tissue transcriptomic datasets, automated QC and normalization
-                    workflows, and contributed to statistical modeling for peer-reviewed manuscripts.]
-                  </p>
-                </li>
-              </ol>
-            </div>
+        <div class="pub-sections-wrap">
+          <div class="pub-block" id="publications-block">
+            <h3 class="sub-section-label">Publications &amp; Manuscripts</h3>
+            <ol class="pub-list glass-panel" id="publications-list">
+              <!-- Static semantic fallback; hydrated from assets/js/site-data.js -->
+              <li class="pub-item">
+                <div class="pub-year">2026</div>
+                <div class="pub-body">
+                  <h4 class="pub-title">Retroviral and Lentiviral Vectors in Gene Therapy: Structural Biology, Clinical Translation, and Next-Generation Frontiers</h4>
+                  <p class="pub-authors"><strong class="author-self">Hamidreza Saber</strong>, et al.</p>
+                </div>
+              </li>
+              <li class="pub-item">
+                <div class="pub-year">2026</div>
+                <div class="pub-body">
+                  <h4 class="pub-title">Adenoviral Vectors in Gene Therapy: A Detailed Review</h4>
+                  <p class="pub-authors"><strong class="author-self">Hamidreza Saber</strong>, et al.</p>
+                </div>
+              </li>
+              <li class="pub-item">
+                <div class="pub-year">2025</div>
+                <div class="pub-body">
+                  <h4 class="pub-title">New Insights into Skin Regeneration and Repair</h4>
+                  <p class="pub-authors"><strong class="author-self">Hamidreza Saber</strong>, et al.</p>
+                </div>
+              </li>
+            </ol>
           </div>
 
-          <!-- Column 2: Peer Review / Teaching & Honors / Certificates -->
-          <div class="timeline-col">
-            <div class="timeline-group reveal">
-              <h3 class="timeline-group-title">
-                <span class="timeline-accent-bar timeline-accent-bar--navy" aria-hidden="true"></span>
-                Peer Review &amp; Teaching
-              </h3>
-
-              <ol class="timeline">
-                <li class="timeline-item">
-                  <span class="timeline-node" aria-hidden="true"></span>
-                  <div class="timeline-date">[YYYY &ndash; Present]</div>
-                  <h4 class="timeline-role">[Teaching Assistant &mdash; Course Title]</h4>
-                  <p class="timeline-org">[Department / University Name]</p>
-                  <p class="timeline-detail">
-                    [Conducted weekly computational lab sessions, mentored students on reproducible Python/R
-                    data analysis, and graded statistical modeling assignments.]
-                  </p>
-                </li>
-
-                <li class="timeline-item">
-                  <span class="timeline-node" aria-hidden="true"></span>
-                  <div class="timeline-date">[YYYY]</div>
-                  <h4 class="timeline-role">[Sub-Reviewer / Academic Service]</h4>
-                  <p class="timeline-org">[Journal / Workshop / Conference Name]</p>
-                  <p class="timeline-detail">
-                    [Reviewed manuscripts on biomedical machine learning, multi-omics integration, and
-                    clinical prediction model calibration.]
-                  </p>
-                </li>
-              </ol>
-            </div>
-
-            <div class="timeline-group reveal">
-              <h3 class="timeline-group-title">
-                <span class="timeline-accent-bar timeline-accent-bar--crimson" aria-hidden="true"></span>
-                Awards, Honors &amp; Certificates
-              </h3>
-
-              <ol class="timeline">
-                <li class="timeline-item">
-                  <span class="timeline-node timeline-node--crimson" aria-hidden="true"></span>
-                  <div class="timeline-date">[YYYY]</div>
-                  <h4 class="timeline-role">[Academic Fellowship / Dean&rsquo;s Honor List / Research Award]</h4>
-                  <p class="timeline-org">[Awarding Institution / Society]</p>
-                  <p class="timeline-detail">
-                    [Recognized for academic excellence and quantitative research contributions.]
-                  </p>
-                </li>
-
-                <li class="timeline-item">
-                  <span class="timeline-node timeline-node--crimson" aria-hidden="true"></span>
-                  <div class="timeline-date">[YYYY]</div>
-                  <h4 class="timeline-role">[Specialization / Technical Certificate, e.g., Genomic Data Science / Deep Learning]</h4>
-                  <p class="timeline-org">[Issuing University / Organization]</p>
-                  <p class="timeline-detail">
-                    [Completed advanced training in statistical genetics, causal inference, or deep learning.]
-                  </p>
-                </li>
-              </ol>
-            </div>
+          <div class="pub-block" id="presentations-block">
+            <h3 class="sub-section-label">Posters &amp; Presentations</h3>
+            <ol class="pub-list glass-panel" id="presentations-list">
+              <li class="pub-item">
+                <div class="pub-year">[YYYY]</div>
+                <div class="pub-body">
+                  <h4 class="pub-title">[Conference Presentation #1 &mdash; Add Conference &amp; Title]</h4>
+                </div>
+              </li>
+            </ol>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =====================================================================
-         SECTION 6: TECHNICAL SKILLS MATRIX
+         SECTION 5: EDUCATION, EXPERIENCE, HONORS & CERTIFICATES
          ===================================================================== -->
-    <section class="section" id="skills" aria-labelledby="skills-heading">
+    <section class="section" id="experience" data-scene-target="3" aria-labelledby="experience-heading">
+      <div class="container">
+        <div class="section-header-bar reveal">
+          <div>
+            <p class="section-eyebrow">04 / Academic &amp; Professional Trajectory</p>
+            <h2 class="section-title" id="experience-heading">Education, Experience &amp; Honors</h2>
+          </div>
+
+          <!-- Interactive Timeline View Filter -->
+          <div class="filter-bar" id="timeline-tabs" role="tablist" aria-label="Filter academic timeline sections">
+            <button type="button" class="filter-pill is-active" role="tab" aria-selected="true" data-timeline-view="all">All</button>
+            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-timeline-view="education-work">Education &amp; Work</button>
+            <button type="button" class="filter-pill" role="tab" aria-selected="false" data-timeline-view="honors">Honors &amp; Certificates</button>
+          </div>
+        </div>
+
+        <div class="timeline-dual-grid" id="timeline-edu-work">
+          <!-- Education Column -->
+          <div class="glass-card timeline-panel reveal">
+            <h3 class="timeline-panel-title">
+              <span class="accent-bar accent-bar--crimson" aria-hidden="true"></span>
+              Education
+            </h3>
+            <ol class="timeline" id="education-list">
+              <li class="timeline-item">
+                <span class="timeline-node timeline-node--crimson" aria-hidden="true"></span>
+                <div class="timeline-date">2022 &ndash; 2027 (Expected)</div>
+                <h4 class="timeline-role">B.Sc. in Cellular and Molecular Biology</h4>
+                <p class="timeline-org">Islamic Azad University, Ardabil Branch &middot; Ardabil, Iran</p>
+                <p class="timeline-metric">GPA: 3.55 / 4.00</p>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Work Experience Column -->
+          <div class="glass-card timeline-panel reveal">
+            <h3 class="timeline-panel-title">
+              <span class="accent-bar accent-bar--teal" aria-hidden="true"></span>
+              Work Experience
+            </h3>
+            <ol class="timeline" id="experience-list">
+              <li class="timeline-item">
+                <span class="timeline-node timeline-node--teal" aria-hidden="true"></span>
+                <div class="timeline-date">2023 &ndash; Present</div>
+                <h4 class="timeline-role">English Language Instructor</h4>
+                <p class="timeline-org">Iranian English Institute &middot; Ardabil, Iran</p>
+                <p class="timeline-detail">Academic English, scientific terminology, critical reading of research articles, and presentation fluency.</p>
+              </li>
+              <li class="timeline-item">
+                <span class="timeline-node timeline-node--teal" aria-hidden="true"></span>
+                <div class="timeline-date">2023 &ndash; 2025 &middot; 12 Months</div>
+                <h4 class="timeline-role">Pharmacy Technician</h4>
+                <p class="timeline-org">Community Pharmacy &middot; Ardabil, Iran</p>
+                <p class="timeline-detail">Prescription dispensing, pharmaceutical inventory auditing, medication storage compliance, and applied clinical pharmacokinetics/counseling protocols.</p>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Honors, Awards & Certificates Row -->
+        <div class="honors-section reveal" id="timeline-honors">
+          <h3 class="sub-section-label">Honors, Awards &amp; Certificates</h3>
+          <div class="honors-grid" id="honors-grid">
+            <article class="glass-card honor-card">
+              <span class="badge badge--subtle">Honor / Award</span>
+              <h4 class="honor-title">[Honor / Award #1 &mdash; Year, Title &amp; Link]</h4>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 6: SKILLS & LANGUAGES MATRIX
+         ===================================================================== -->
+    <section class="section" id="skills" data-scene-target="3" aria-labelledby="skills-heading">
       <div class="container">
         <div class="section-header reveal">
-          <p class="section-eyebrow">05 / Methodological Toolkit</p>
-          <h2 class="section-title" id="skills-heading">Technical Skills Matrix</h2>
+          <p class="section-eyebrow">05 / Methodological &amp; Linguistic Capabilities</p>
+          <h2 class="section-title" id="skills-heading">Skills &amp; Languages</h2>
           <p class="section-subtitle">
-            Core computational, genomic, statistical, and reproducibility competencies deployed across
-            research pipelines.
+            Quantitative computing, reproducible statistical genomics, multilingual scientific
+            communication, and collaborative research practice.
           </p>
         </div>
 
-        <div class="skills-grid">
-          <article class="skill-card reveal">
-            <div class="skill-card-header">
+        <div class="skills-layout">
+          <!-- Technical Skills Card -->
+          <article class="glass-card skill-panel reveal">
+            <div class="skill-panel-header">
               <span class="skill-index">01</span>
-              <h3 class="skill-category">Programming &amp; Machine Learning</h3>
+              <h3 class="skill-panel-title">Technical &amp; Computational Skills</h3>
             </div>
-            <ul class="skill-chips">
+            <ul class="skill-chips" id="technical-skills-list">
               <li>Python</li>
-              <li>PyTorch</li>
-              <li>Scikit-learn</li>
               <li>R</li>
-              <li>SQL</li>
-              <li>Bash / Shell</li>
-              <li>Pathway-Aware Neural Nets</li>
-              <li>Deep Survival Modeling</li>
-              <li>SHAP &amp; Interpretability</li>
+              <li>PyTorch</li>
+              <li>NumPy / Pandas / SciPy</li>
+              <li>Biostatistics &amp; Survival Modeling</li>
+              <li>Mendelian Randomization</li>
+              <li>Git &amp; Reproducible Pipelines</li>
             </ul>
           </article>
 
-          <article class="skill-card reveal">
-            <div class="skill-card-header">
+          <!-- Languages Card with Animated Proficiency Bars -->
+          <article class="glass-card skill-panel reveal">
+            <div class="skill-panel-header">
               <span class="skill-index">02</span>
-              <h3 class="skill-category">Bioinformatics &amp; Genomics</h3>
+              <h3 class="skill-panel-title">Languages</h3>
             </div>
-            <ul class="skill-chips">
-              <li>Multi-Omics Integration</li>
-              <li>Multi-Tissue RNA-seq</li>
-              <li>GWAS Summary Statistics</li>
-              <li>eQTL &amp; Colocalization</li>
-              <li>Reactome / KEGG / GO</li>
-              <li>Bioconductor</li>
-              <li>PLINK &amp; Variant QC</li>
-              <li>Differential Expression</li>
+            <ul class="language-list" id="languages-list">
+              <li class="language-item">
+                <div class="language-row">
+                  <span class="language-name">Persian</span>
+                  <span class="language-level">Native</span>
+                </div>
+                <div class="lang-track"><span class="lang-fill" style="--fill: 100%"></span></div>
+              </li>
+              <li class="language-item">
+                <div class="language-row">
+                  <span class="language-name">Azerbaijani / Turkish</span>
+                  <span class="language-level">Native / Bilingual</span>
+                </div>
+                <div class="lang-track"><span class="lang-fill" style="--fill: 100%"></span></div>
+              </li>
+              <li class="language-item">
+                <div class="language-row">
+                  <span class="language-name">English</span>
+                  <span class="language-level">Full Professional Proficiency (Instructor &amp; Scientific Translator)</span>
+                </div>
+                <div class="lang-track"><span class="lang-fill" style="--fill: 94%"></span></div>
+              </li>
             </ul>
           </article>
 
-          <article class="skill-card reveal">
-            <div class="skill-card-header">
+          <!-- Soft & Scholarly Skills Full-Width Card -->
+          <article class="glass-card skill-panel skill-panel--wide reveal">
+            <div class="skill-panel-header">
               <span class="skill-index">03</span>
-              <h3 class="skill-category">Statistical &amp; Causal Inference</h3>
+              <h3 class="skill-panel-title">Scholarly Communication &amp; Collaboration</h3>
             </div>
-            <ul class="skill-chips">
-              <li>Two-Sample Mendelian Randomization</li>
-              <li>Multivariable MR</li>
-              <li>Pleiotropy &amp; Sensitivity Audits</li>
-              <li>Cox PH &amp; Competing Risks</li>
-              <li>Model Calibration &amp; Brier Score</li>
-              <li>Regularized Regression</li>
-              <li>FDR / Multiple Testing</li>
-              <li>External Validation</li>
-            </ul>
-          </article>
-
-          <article class="skill-card reveal">
-            <div class="skill-card-header">
-              <span class="skill-index">04</span>
-              <h3 class="skill-category">Reproducibility &amp; Tooling</h3>
+            <div class="soft-skills-grid" id="soft-skills-list">
+              <div class="soft-skill-item">
+                <h4>Scientific Presentation &amp; Visual Storytelling</h4>
+                <p>Translating complex molecular and statistical architectures into clear figures and talks.</p>
+              </div>
+              <div class="soft-skill-item">
+                <h4>Technical Writing &amp; Documentation</h4>
+                <p>Structured manuscripts, reproducible protocols, and publication-grade code documentation.</p>
+              </div>
+              <div class="soft-skill-item">
+                <h4>Interdisciplinary Teamwork</h4>
+                <p>Collaborating seamlessly across molecular biology, pharmacology, and data science domains.</p>
+              </div>
             </div>
-            <ul class="skill-chips">
-              <li>Git &amp; GitHub Actions</li>
-              <li>SHA-256 Artifact Checksums</li>
-              <li>Docker / Conda / uv</li>
-              <li>Snakemake / Nextflow</li>
-              <li>Linux &amp; HPC Slurm</li>
-              <li>LaTeX &amp; Publication Plots</li>
-              <li>Jupyter &amp; Quarto</li>
-            </ul>
           </article>
         </div>
       </div>
     </section>
 
     <!-- =====================================================================
-         SECTION 7: CONTACT
+         SECTION 7: ACADEMIC REFERENCES & CONTACT
          ===================================================================== -->
-    <section class="section section--tinted section--contact" id="contact" aria-labelledby="contact-heading">
+    <section class="section section--contact" id="contact" data-scene-target="3" aria-labelledby="contact-heading">
       <div class="container">
-        <div class="contact-card reveal">
+        <!-- Academic References Privacy-Safe Card -->
+        <div class="glass-card references-banner reveal" id="references-banner">
+          <div class="ref-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L3 6.5v5.2c0 5.1 3.8 9.7 9 10.8 5.2-1.1 9-5.7 9-10.8V6.5L12 2z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <p class="ref-title" id="references-statement">
+              Academic references (Islamic Azad University, Ardabil Branch) available upon request.
+            </p>
+            <p class="ref-sub" id="references-privacy-note">
+              Faculty contact details are included in the private PDF CV and shared directly for academic inquiries.
+            </p>
+          </div>
+        </div>
+
+        <!-- Primary Contact Card -->
+        <div class="glass-card contact-card reveal">
           <div class="contact-copy">
             <p class="section-eyebrow">06 / Correspondence</p>
-            <h2 class="section-title" id="contact-heading">Contact &amp; Collaboration</h2>
-            <p class="contact-desc">
-              I welcome inquiries regarding research collaborations, graduate &amp; fellowship
-              opportunities, open-source computational biology tooling, and dataset reproducibility.
+            <h2 class="section-title" id="contact-heading">Correspondence &amp; Research Inquiries</h2>
+            <p class="contact-desc" id="contact-summary">
+              I welcome discussions on graduate research opportunities, lentiviral vector &amp; CAR-T
+              collaborations, and reproducible computational genomics software.
             </p>
           </div>
 
@@ -1105,11 +592,12 @@
             <div class="email-box">
               <span class="email-label">Direct Academic Email</span>
               <div class="email-row">
-                <code class="email-address">hamidreza.saber1382@gmail.com</code>
+                <code class="email-address" id="contact-email-text">hamidreza.saber1382@gmail.com</code>
                 <div class="email-btn-group">
                   <button
                     type="button"
                     class="btn btn-primary btn-sm"
+                    id="contact-copy-email-btn"
                     data-copy-email="hamidreza.saber1382@gmail.com">
                     <svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <rect x="9" y="9" width="13" height="13" rx="2"/>
@@ -1120,7 +608,7 @@
                     </svg>
                     <span class="copy-label">Copy Email</span>
                   </button>
-                  <a href="mailto:hamidreza.saber1382@gmail.com" class="btn btn-secondary btn-sm">
+                  <a href="mailto:hamidreza.saber1382@gmail.com" id="contact-mailto-link" class="btn btn-glass btn-sm">
                     <span>Compose</span>
                     <span aria-hidden="true">&nearr;</span>
                   </a>
@@ -1128,12 +616,12 @@
               </div>
             </div>
 
-            <div class="contact-links">
-              <a href="https://github.com/Hamidreza-T82" target="_blank" rel="noopener noreferrer">GitHub</a>
-              <a href="https://scholar.google.com/citations?user=UIdVt1QAAAAJ&hl=en" target="_blank" rel="noopener noreferrer">Google Scholar</a>
-              <a href="https://orcid.org/0009-0007-7469-8068" target="_blank" rel="noopener noreferrer">ORCID</a>
-              <a href="https://www.linkedin.com/in/hamidreza-saber/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-              <a href="assets/docs/CV.pdf" target="_blank" rel="noopener noreferrer">CV (PDF)</a>
+            <div class="contact-links" id="contact-links">
+              <a href="https://github.com/Hamidreza-T82" class="btn btn-glass btn-sm" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href="https://www.linkedin.com/in/hamidreza-saber/" class="btn btn-glass btn-sm" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a href="https://scholar.google.com/citations?user=UIdVt1QAAAAJ&amp;hl=en" class="btn btn-glass btn-sm" target="_blank" rel="noopener noreferrer">Google Scholar</a>
+              <a href="https://orcid.org/0009-0007-7469-8068" class="btn btn-glass btn-sm" target="_blank" rel="noopener noreferrer">ORCID</a>
+              <a href="assets/docs/CV.pdf" class="btn btn-glass btn-sm" target="_blank" rel="noopener noreferrer">CV (PDF)</a>
             </div>
           </div>
         </div>
@@ -1144,8 +632,8 @@
   <!-- Minimal Academic Footer -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p class="footer-copy">
-        &copy; 2026 [Full Name]. Static academic portfolio hosted on GitHub Pages.
+      <p class="footer-copy" id="footer-copy">
+        &copy; 2026 Hamidreza Saber &bull; Hosted on GitHub Pages
       </p>
       <div class="footer-links">
         <a href="https://github.com/Hamidreza-T82" target="_blank" rel="noopener noreferrer">github.com/Hamidreza-T82</a>
@@ -1155,9 +643,49 @@
     </div>
   </footer>
 
-  <!-- =====================================================================
+  <!-- =======================================================================
+       FLOATING 3D SCENE SELECTOR PILL + MOTION TOGGLE (Bottom-Right)
+       ======================================================================= -->
+  <aside class="scene-dock" aria-label="Interactive 3D scientific scene controls">
+    <div class="scene-pill-group" role="group" aria-label="Select 3D molecular environment">
+      <button type="button" class="scene-pill is-active" data-scene-select="0" aria-pressed="true" title="Scene 1: DNA / RNA Double Helix">
+        <span class="scene-dot" aria-hidden="true"></span>
+        <span>Helix</span>
+      </button>
+      <button type="button" class="scene-pill" data-scene-select="1" aria-pressed="false" title="Scene 2: Lentiviral Vector Capsid">
+        <span class="scene-dot" aria-hidden="true"></span>
+        <span>Capsid</span>
+      </button>
+      <button type="button" class="scene-pill" data-scene-select="2" aria-pressed="false" title="Scene 3: Statistical Manifold &amp; BINN">
+        <span class="scene-dot" aria-hidden="true"></span>
+        <span>Manifold</span>
+      </button>
+      <button type="button" class="scene-pill" data-scene-select="3" aria-pressed="false" title="Scene 4: Minimal Molecular Lattice">
+        <span class="scene-dot" aria-hidden="true"></span>
+        <span>Lattice</span>
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="scene-motion-btn"
+      id="scene-motion-toggle"
+      aria-label="Pause 3D animation"
+      aria-pressed="false"
+      title="Pause / Resume 3D Motion">
+      <svg class="icon-pause" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+        <rect x="6" y="5" width="4" height="14" rx="1"/>
+        <rect x="14" y="5" width="4" height="14" rx="1"/>
+      </svg>
+      <svg class="icon-play" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+        <polygon points="7 5 19 12 7 19 7 5"/>
+      </svg>
+    </button>
+  </aside>
+
+  <!-- =======================================================================
        INTERACTIVE CITATION / BIBTEX MODAL
-       ===================================================================== -->
+       ======================================================================= -->
   <dialog class="cite-modal" id="cite-modal" aria-labelledby="cite-modal-title">
     <div class="cite-modal-inner">
       <div class="cite-modal-header">
@@ -1174,12 +702,8 @@
       </div>
 
       <div class="cite-tabs" role="tablist" aria-label="Citation format">
-        <button type="button" class="cite-tab is-active" role="tab" aria-selected="true" data-cite-tab="bibtex" id="tab-bibtex">
-          BibTeX
-        </button>
-        <button type="button" class="cite-tab" role="tab" aria-selected="false" data-cite-tab="plain" id="tab-plain">
-          Plain Text
-        </button>
+        <button type="button" class="cite-tab is-active" role="tab" aria-selected="true" data-cite-tab="bibtex">BibTeX</button>
+        <button type="button" class="cite-tab" role="tab" aria-selected="false" data-cite-tab="plain">Plain Text</button>
       </div>
 
       <div class="cite-code-wrap">
@@ -1187,7 +711,7 @@
       </div>
 
       <div class="cite-modal-footer">
-        <button type="button" class="btn btn-secondary btn-sm" id="cite-download-btn">
+        <button type="button" class="btn btn-glass btn-sm" id="cite-download-btn">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
@@ -1195,7 +719,6 @@
           </svg>
           <span>Download .bib</span>
         </button>
-
         <button type="button" class="btn btn-primary btn-sm" id="cite-copy-btn">
           <svg class="icon-copy" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="9" y="9" width="13" height="13" rx="2"/>
@@ -1210,9 +733,12 @@
     </div>
   </dialog>
 
-  <!-- Accessible Live Toast Notification -->
+  <!-- Live Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
+  <!-- Modular Static Scripts (Zero External Dependencies) -->
+  <script src="assets/js/site-data.js" defer></script>
+  <script src="assets/js/scene3d.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </body>
 </html>
