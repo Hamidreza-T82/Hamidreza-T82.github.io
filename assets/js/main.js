@@ -10,17 +10,18 @@
  */
 import { Scene3D } from "./scene3d.js";
 
-const DATA = window.SITE_DATA || null;
 const THEME_KEY = "hs-academic-theme";
 const root = document.documentElement;
-const scrollProgressEl = document.getElementById("scroll-progress");
-const chapterRailFill = document.getElementById("chapter-rail-fill");
-const navGlider = document.getElementById("nav-active-glider");
-const themeToggle = document.getElementById("theme-toggle");
-const mobileMenuToggle = document.getElementById("mobile-menu-toggle");
-const primaryNav = document.getElementById("primary-nav");
-const navLinks = Array.from(document.querySelectorAll(".nav-link[data-section]"));
-const toastEl = document.getElementById("toast");
+
+let DATA = null;
+let scrollProgressEl = null;
+let chapterRailFill = null;
+let navGlider = null;
+let themeToggle = null;
+let mobileMenuToggle = null;
+let primaryNav = null;
+let navLinks = [];
+let toastEl = null;
 
 let toastTimer = null;
 let activeBeatIndex = 0;
@@ -530,10 +531,16 @@ function startChoreographer() {
     if (activeEl) positionNavGlider(activeEl);
   }
 
+  function getDocTop(el) {
+    if (!el) return 0;
+    return el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0);
+  }
+
   function measure(el, y) {
     if (!el) return { p: 0, raw: 0 };
+    const top = getDocTop(el);
     const travel = Math.max(1, el.offsetHeight - window.innerHeight);
-    const raw = (y - el.offsetTop) / travel;
+    const raw = (y - top) / travel;
     return { p: clamp(raw, 0, 1), raw };
   }
 
@@ -549,7 +556,7 @@ function startChoreographer() {
       if (window.innerWidth < 768 || reduced || !ch2) { setAct2Beat(idx); return; }
       const travel = Math.max(1, ch2.offsetHeight - window.innerHeight);
       const frac = idx === 0 ? 0.14 : idx === 1 ? 0.50 : 0.84;
-      window.scrollTo({ top: ch2.offsetTop + travel * frac, behavior: "smooth" });
+      window.scrollTo({ top: getDocTop(ch2) + travel * frac, behavior: "smooth" });
     });
   });
 
@@ -606,16 +613,21 @@ function startChoreographer() {
       spineFill.style.transform = `scaleY(${sp.toFixed(4)})`;
     }
 
-    // Feed smooth blended Act weights into Three.js PBR Scene3D
+    // Feed smooth blended Act weights into Three.js PBR Scene3D (Act 1 guaranteed 100% on initial paint!)
     const midY = scrollCurrent + window.innerHeight * 0.5;
     const pubEl = document.getElementById("publications");
-    const pubTop = pubEl ? pubEl.offsetTop : maxDoc;
+    const ch2Top = ch2 ? getDocTop(ch2) : maxDoc;
+    const ch3Top = ch3 ? getDocTop(ch3) : maxDoc;
+    const pubTop = pubEl ? getDocTop(pubEl) : maxDoc;
 
-    const t01 = ch2 ? smoothstep(ch2.offsetTop - window.innerHeight * 0.55, ch2.offsetTop + window.innerHeight * 0.15, midY) : 0;
-    const t12 = ch3 ? smoothstep(ch3.offsetTop - window.innerHeight * 0.55, ch3.offsetTop + window.innerHeight * 0.15, midY) : 0;
-    const t23 = smoothstep(pubTop - window.innerHeight * 0.55, pubTop + window.innerHeight * 0.15, midY);
-
-    Scene3D.setTimeline([1 - t01, t01 * (1 - t12), t12 * (1 - t23), t23], [a1.p, a2.p, a3.p, globalP]);
+    if (scrollCurrent <= 24) {
+      Scene3D.setTimeline([1, 0, 0, 0], [0, 0, 0, 0]);
+    } else {
+      const t01 = ch2 ? smoothstep(ch2Top - window.innerHeight * 0.45, ch2Top + window.innerHeight * 0.18, midY) : 0;
+      const t12 = ch3 ? smoothstep(ch3Top - window.innerHeight * 0.45, ch3Top + window.innerHeight * 0.18, midY) : 0;
+      const t23 = smoothstep(pubTop - window.innerHeight * 0.45, pubTop + window.innerHeight * 0.18, midY);
+      Scene3D.setTimeline([1 - t01, t01 * (1 - t12), t12 * (1 - t23), t23], [a1.p, a2.p, a3.p, globalP]);
+    }
 
     const nearBottom = scrollTarget + window.innerHeight >= document.documentElement.scrollHeight - 40;
     if (navSecs.length) {
@@ -880,23 +892,49 @@ function bindReveals() {
 }
 
 /* ----------------------------------------------------------------------------
-   7. Bootstrap Studio Application
+   7. Race-Free DOM-Ready Studio Bootstrap
    ---------------------------------------------------------------------------- */
-hydrateSite();
-Scene3D.init(document.getElementById("scene-3d-canvas"));
-applyTheme(root.getAttribute("data-theme") || "dark");
+function boot() {
+  DATA = window.SITE_DATA || null;
+  scrollProgressEl = document.getElementById("scroll-progress");
+  chapterRailFill = document.getElementById("chapter-rail-fill");
+  navGlider = document.getElementById("nav-active-glider");
+  themeToggle = document.getElementById("theme-toggle");
+  mobileMenuToggle = document.getElementById("mobile-menu-toggle");
+  primaryNav = document.getElementById("primary-nav");
+  navLinks = Array.from(document.querySelectorAll(".nav-link[data-section]"));
+  toastEl = document.getElementById("toast");
 
-if (themeToggle) {
-  themeToggle.addEventListener("click", () => {
-    const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
-    applyTheme(next);
-    showToast(next === "light" ? "Day Studio PBR & Crystal Glass" : "Night Cryo-EM Obsidian Studio");
-  });
+  hydrateSite();
+
+  const canvasEl = document.getElementById("scene-3d-canvas");
+  Scene3D.init(canvasEl);
+
+  const badgeEl = document.getElementById("engine-badge");
+  if (badgeEl) {
+    badgeEl.textContent = Scene3D.getBackend() === "three" ? "Three.js PBR" : "3D Optical Canvas";
+  }
+
+  applyTheme(root.getAttribute("data-theme") || "dark");
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+      applyTheme(next);
+      showToast(next === "light" ? "Day Studio PBR & Crystal Glass" : "Night Cryo-EM Obsidian Studio");
+    });
+  }
+
+  bindHUDAndGlobal();
+  bindFilters();
+  bindCitationModal();
+  bindLiquidTilt();
+  bindReveals();
+  startChoreographer();
 }
 
-bindHUDAndGlobal();
-bindFilters();
-bindCitationModal();
-bindLiquidTilt();
-bindReveals();
-startChoreographer();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", boot, { once: true });
+} else {
+  boot();
+}

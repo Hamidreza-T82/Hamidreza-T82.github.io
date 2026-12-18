@@ -72,9 +72,6 @@
   --accent-cyan: #7dd3fc;
   --accent-gold: #fde047;
 
-  --vignette-left: rgba(5, 8, 20, 0.56);
-  --vignette-mid: rgba(5, 8, 20, 0.14);
-
   --radius-shell: 24px;
   --radius-card: 18px;
   --radius-pill: 9999px;
@@ -145,9 +142,6 @@
   --accent-cyan: #1e3557;
   --accent-gold: #8a6100;
 
-  --vignette-left: rgba(225, 234, 244, 0.46);
-  --vignette-mid: rgba(238, 243, 249, 0.10);
-
   color-scheme: light;
 }
 
@@ -164,6 +158,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 94px;
   -webkit-text-size-adjust: 100%;
+  background: var(--page-bg) fixed;
 }
 
 body {
@@ -173,11 +168,11 @@ body {
   font-size: 16px;
   line-height: 1.66;
   color: var(--ink-primary);
-  background: var(--page-bg) fixed;
+  background: transparent;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: color 0.35s ease, background 0.45s ease;
+  transition: color 0.35s ease;
 }
 
 img, svg { display: block; max-width: 100%; }
@@ -192,37 +187,13 @@ h1, h2, h3, h4, p { margin: 0; }
   border-radius: 10px;
 }
 
-.skip-link {
-  position: fixed;
-  top: -120px;
-  left: 16px;
-  z-index: 3000;
-  transition: top 0.2s ease;
-}
-
-.skip-link:focus { top: 16px; }
-
-/* Fixed Three.js PBR Stage + Ambient Luminous Refractive Mesh Pools */
-.scene-stage {
+/* Layer 0: Slow-drifting translucent radial mesh pools strictly BEHIND the 3D canvas */
+.ambient-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-}
-
-.scene-3d-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-/* Slow-drifting translucent radial mesh pools layered cleanly so Liquid Glass refracts color */
-.ambient-mesh {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
 }
 
 .mesh-pool {
@@ -274,17 +245,30 @@ h1, h2, h3, h4, p { margin: 0; }
   100% { transform: translate3d(-4%, -6%, 0) scale(1.09); }
 }
 
-.canvas-vignette {
-  position: absolute;
+/* Layer 1: Fixed full-viewport Three.js PBR 3D Canvas — strictly unobstructed above z-index:0 */
+.scene-3d-canvas {
+  position: fixed;
   inset: 0;
-  background: radial-gradient(ellipse 64% 82% at 22% 50%, var(--vignette-left) 0%, var(--vignette-mid) 58%, transparent 100%);
-  transition: background 0.45s ease;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+  display: block;
 }
 
+/* Layer 10: Transparent document flow above 3D canvas so Liquid Glass refracts live 3D */
 main,
 .site-footer {
   position: relative;
-  z-index: 2;
+  z-index: 10;
+  background: transparent;
+}
+
+section,
+.act-track,
+.sticky-stage,
+.editorial-zone {
+  background: transparent;
 }
 
 .container {
@@ -326,7 +310,6 @@ main,
 
 /* Cursor-tracking radial caustic glow on interactive glass cards & shells */
 .lg-tilt {
-  transform-style: preserve-3d;
   will-change: transform;
   overflow: hidden;
 }
@@ -441,6 +424,17 @@ button.liquid-glass--teal:hover {
 .icon-check { display: none; }
 .is-copied .icon-copy { display: none; }
 .is-copied .icon-check { display: block; }
+
+/* Declared AFTER .liquid-glass so position: fixed is never overridden */
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 3000;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus { top: 16px; }
 
 /* --------------------------------------------------------------------------
    4. Floating Liquid Glass Top Navbar & Sliding Active Glider
@@ -1053,8 +1047,10 @@ html:not(.js-ready) .lang-fill { transform: scaleX(1); }
 .scene-motion-btn[aria-pressed="true"] .icon-pause { display: none; }
 .scene-motion-btn[aria-pressed="true"] .icon-play { display: block; }
 
-/* Liquid Glass Citation Modal */
+/* Liquid Glass Citation Modal (explicit fixed centering after .liquid-glass) */
 .cite-modal {
+  position: fixed;
+  margin: auto;
   width: min(650px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
   padding: 0;
@@ -1176,7 +1172,7 @@ html:not(.js-ready) .lang-fill { transform: scaleX(1); }
 }
 
 @media print {
-  .scene-stage, .site-header, .chapter-rail, .scene-dock, .scroll-cue,
+  .ambient-backdrop, .scene-3d-canvas, .site-header, .chapter-rail, .scene-dock, .scroll-cue,
   .filter-bar, .filter-status, .cite-modal, .toast { display: none !important; }
   body { background: #ffffff !important; color: #0b1324 !important; font-size: 10.5pt; }
   .act-track--ch1, .act-track--ch2, .act-track--ch3 { height: auto !important; }

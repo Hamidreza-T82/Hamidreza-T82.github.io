@@ -14,9 +14,13 @@
   <meta property="og:description" content="HIV-1 Lentiviral Vectors, CAR-T Cell Therapy &amp; Reproducible AI-Assisted Computational Genomics.">
   <meta property="og:url" content="https://hamidreza-t82.github.io/">
 
-  <!-- Pure Local Static Icons (Zero External CDN Requests) -->
+  <!-- Pure Local Static Icons & Case-Exact ES Module Preloads (Zero External CDNs) -->
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="modulepreload" href="assets/js/main.js">
+  <link rel="modulepreload" href="assets/js/scene3d.js">
+  <link rel="modulepreload" href="assets/vendor/three.module.js">
+  <link rel="modulepreload" href="assets/vendor/three.core.js">
 
   <!-- Synchronous Theme Bootstrap (Prevents Theme Flash Before Paint) -->
   <script>
@@ -39,17 +43,18 @@
   <a href="#main-content" class="skip-link liquid-glass liquid-glass--pill liquid-glass--ruby">Skip to main content</a>
 
   <!-- =======================================================================
-       FIXED THREE.JS PBR STUDIO CANVAS + AMBIENT LUMINOUS REFRACTION MESH
+       LAYER 0: AMBIENT REFRACTIVE MESH (z-index: 0, strictly BEHIND 3D canvas)
        ======================================================================= -->
-  <div class="scene-stage" aria-hidden="true">
-    <canvas id="scene-3d-canvas" class="scene-3d-canvas"></canvas>
-    <div class="ambient-mesh">
-      <div class="mesh-pool mesh-pool--1"></div>
-      <div class="mesh-pool mesh-pool--2"></div>
-      <div class="mesh-pool mesh-pool--3"></div>
-    </div>
-    <div class="canvas-vignette"></div>
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="mesh-pool mesh-pool--1"></div>
+    <div class="mesh-pool mesh-pool--2"></div>
+    <div class="mesh-pool mesh-pool--3"></div>
   </div>
+
+  <!-- =======================================================================
+       LAYER 1: FIXED FULL-VIEWPORT THREE.JS PBR STUDIO CANVAS (z-index: 1)
+       ======================================================================= -->
+  <canvas id="scene-3d-canvas" class="scene-3d-canvas" aria-hidden="true"></canvas>
 
   <!-- =======================================================================
        FLOATING LIQUID GLASS TOP NAVBAR
@@ -211,7 +216,7 @@
                 class="portrait-img"
                 loading="eager"
                 decoding="async">
-              <span class="portrait-chip liquid-glass liquid-glass--pill liquid-glass--cyan liquid-glass--xs">Three.js PBR</span>
+              <span class="portrait-chip liquid-glass liquid-glass--pill liquid-glass--cyan liquid-glass--xs" id="engine-badge">Three.js PBR</span>
             </div>
 
             <div class="profile-metrics" id="hero-metrics">
