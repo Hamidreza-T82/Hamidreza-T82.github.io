@@ -1,12 +1,13 @@
 /**
  * ============================================================================
- * HAMIDREZA SABER — 4-ACT SCROLL CHOREOGRAPHER & LIQUID GLASS UI (main.js)
+ * HAMIDREZA SABER — OPTICAL 4-CHAPTER CHOREOGRAPHER & LIQUID GLASS UI (main.js)
  * ============================================================================
- * Hydrates all sections from window.SITE_DATA (assets/js/site-data.js),
- * drives a spring-damped scroll timeline scrubbing the WebGL2 3D GPU engine,
- * orchestrates sticky Act 1/2/3 beats, cursor-reactive Liquid Glass caustics
- * and 3D tilt, rolling counters, chapter rail, filters, BibTeX modal, and
- * synchronized Obsidian Dark / Crystal Light theming.
+ * Rebuilt cleanly from scratch — zero external dependencies.
+ * Hydrates all 3-Tier Liquid Glass (.lg-shell / .lg-card / .lg-pill) sections
+ * from window.SITE_DATA, drives spring-damped scroll scrubbing into WebGL2,
+ * updates sliding navbar glass glider, live exploded-view HUD telemetry,
+ * cursor caustic sheen + 3D perspective tilt, filters, BibTeX modal, and
+ * 600ms dual-theme shader synchronization.
  * ============================================================================
  */
 (function () {
@@ -17,6 +18,7 @@
   const root = document.documentElement;
   const scrollProgressEl = document.getElementById("scroll-progress");
   const chapterRailFill = document.getElementById("chapter-rail-fill");
+  const navGlider = document.getElementById("nav-active-glider");
   const themeToggle = document.getElementById("theme-toggle");
   const mobileMenuToggle = document.getElementById("mobile-menu-toggle");
   const primaryNav = document.getElementById("primary-nav");
@@ -25,14 +27,12 @@
 
   let toastTimer = null;
   let activeBeatIndex = 0;
-  let countersAnimated = false;
+  let countersStarted = false;
 
   /* --------------------------------------------------------------------------
-     1. Utilities (Escaping, Placeholder Detection, Toast, Clipboard)
+     1. Core Helpers
      -------------------------------------------------------------------------- */
-  function clamp(v, lo, hi) {
-    return v < lo ? lo : v > hi ? hi : v;
-  }
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
 
   function smoothstep(e0, e1, x) {
     const t = clamp((x - e0) / (e1 - e0 || 1), 0, 1);
@@ -48,15 +48,15 @@
       .replace(/'/g, "&#39;");
   }
 
-  function isPlaceholderValue(val) {
+  function isPlaceholder(val) {
     if (!val || typeof val !== "string") return true;
     const t = val.trim();
     return t === "" || t.startsWith("[");
   }
 
-  function formatAuthors(authors) {
-    if (!Array.isArray(authors)) return "";
-    return authors
+  function formatAuthors(list) {
+    if (!Array.isArray(list)) return "";
+    return list
       .map(function (a) {
         const s = String(a);
         if (s.startsWith("**") && s.endsWith("**")) {
@@ -77,7 +77,7 @@
     }, 2600);
   }
 
-  async function copyToClipboard(text) {
+  async function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
       try {
         await navigator.clipboard.writeText(text);
@@ -94,17 +94,13 @@
     document.body.appendChild(ta);
     ta.select();
     let ok = false;
-    try {
-      ok = document.execCommand("copy");
-    } catch (err) {
-      ok = false;
-    }
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
     document.body.removeChild(ta);
     return ok;
   }
 
   /* --------------------------------------------------------------------------
-     2. Inline Scientific & UI SVG Icon Registry
+     2. Inline Scientific & UI SVG Icons
      -------------------------------------------------------------------------- */
   const RESEARCH_ICONS = {
     capsid:
@@ -132,30 +128,37 @@
     cite: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>'
   };
 
-  function buildActionButton(label, url, iconSvg, cls, placeholderKey) {
-    if (isPlaceholderValue(url)) {
+  function pillToneClass(accent) {
+    if (accent === "crimson" || accent === "ruby") return "lg-pill--ruby";
+    if (accent === "teal") return "lg-pill--teal";
+    if (accent === "cyan") return "lg-pill--cyan";
+    if (accent === "gold") return "lg-pill--gold";
+    return "";
+  }
+
+  function buildPillLink(label, url, iconSvg, extraCls, placeholderKey) {
+    if (isPlaceholder(url)) {
       return (
-        '<button type="button" class="btn ' + cls + ' btn--placeholder" data-placeholder-edit="' +
+        '<button type="button" class="lg-pill ' + extraCls + ' lg-pill--placeholder" data-placeholder-edit="' +
         escapeHtml(placeholderKey) + '">' + iconSvg + "<span>" + escapeHtml(label) + "</span></button>"
       );
     }
     return (
-      '<a href="' + escapeHtml(url) + '" class="btn ' + cls + '" target="_blank" rel="noopener noreferrer">' +
+      '<a href="' + escapeHtml(url) + '" class="lg-pill ' + extraCls + '" target="_blank" rel="noopener noreferrer">' +
       iconSvg + "<span>" + escapeHtml(label) + "</span></a>"
     );
   }
 
   /* --------------------------------------------------------------------------
-     3. Hydrate All 4 Acts From window.SITE_DATA
+     3. Hydrate Unified 3-Tier Liquid Glass DOM From window.SITE_DATA
      -------------------------------------------------------------------------- */
-  function hydrateFromSiteData() {
+  function hydrateSite() {
     if (!DATA) return;
     const p = DATA.profile;
     const cin = DATA.cinematic || {};
 
     if (DATA.meta && DATA.meta.siteTitle) document.title = DATA.meta.siteTitle;
 
-    // Header & Scroll Cue
     const brandName = document.getElementById("brand-name");
     if (brandName) brandName.textContent = p.fullName;
 
@@ -165,21 +168,21 @@
     const cueText = document.getElementById("scroll-cue-text");
     if (cueText && cin.scrollPrompt) cueText.textContent = cin.scrollPrompt;
 
-    // Right-Edge Chapter Rail
+    // Right Chapter Rail
     const railList = document.getElementById("chapter-rail-list");
     if (railList && Array.isArray(cin.chapters)) {
       railList.innerHTML = cin.chapters
-        .map(function (c, idx) {
+        .map(function (c, i) {
           return (
-            '<li><a href="#' + escapeHtml(c.id) + '" class="chapter-link' + (idx === 0 ? " is-active" : "") +
+            '<li><a href="#' + escapeHtml(c.id) + '" class="chapter-link' + (i === 0 ? " is-active" : "") +
             '" data-chapter="' + escapeHtml(c.id) + '"><span class="chapter-dot"></span><span class="chapter-code">' +
-            escapeHtml(c.code) + '</span><span class="chapter-label">' + escapeHtml(c.label) + "</span></a></li>"
+            escapeHtml(c.code) + "</span><span>" + escapeHtml(c.label) + "</span></a></li>"
           );
         })
         .join("");
     }
 
-    // Act 1 Hero
+    // Chapter 01 Hero
     const statusBadge = document.getElementById("hero-status-badge");
     if (statusBadge) {
       statusBadge.innerHTML =
@@ -187,13 +190,10 @@
     }
     const heroName = document.getElementById("hero-name");
     if (heroName) heroName.textContent = p.fullName;
-
     const heroSub = document.getElementById("hero-subtitle");
     if (heroSub) heroSub.textContent = p.subtitle;
-
     const heroLoc = document.getElementById("hero-location");
     if (heroLoc) heroLoc.textContent = p.location;
-
     const heroAff = document.getElementById("hero-affiliation");
     if (heroAff) heroAff.textContent = p.affiliation;
 
@@ -202,23 +202,21 @@
       heroBio.innerHTML = p.bio.map(function (s) { return "<p>" + escapeHtml(s) + "</p>"; }).join("");
     }
 
-    const heroPortrait = document.getElementById("hero-portrait");
-    if (heroPortrait && p.photo) {
-      heroPortrait.setAttribute("src", p.photo.src);
-      heroPortrait.setAttribute("alt", p.photo.alt || p.fullName);
-      heroPortrait.addEventListener("error", function () {
-        if (heroPortrait.getAttribute("src") !== p.photo.fallback) {
-          heroPortrait.setAttribute("src", p.photo.fallback);
-        }
+    const portrait = document.getElementById("hero-portrait");
+    if (portrait && p.photo) {
+      portrait.setAttribute("src", p.photo.src);
+      portrait.setAttribute("alt", p.photo.alt || p.fullName);
+      portrait.addEventListener("error", function () {
+        if (portrait.getAttribute("src") !== p.photo.fallback) portrait.setAttribute("src", p.photo.fallback);
       });
     }
 
-    const heroMetrics = document.getElementById("hero-metrics");
-    if (heroMetrics && Array.isArray(p.highlights)) {
-      heroMetrics.innerHTML = p.highlights
+    const metrics = document.getElementById("hero-metrics");
+    if (metrics && Array.isArray(p.highlights)) {
+      metrics.innerHTML = p.highlights
         .map(function (h) {
           return (
-            '<div class="metric-tile"><span class="metric-val">' + escapeHtml(h.value) +
+            '<div class="metric-tile lg-pill"><span class="metric-val">' + escapeHtml(h.value) +
             '</span><span class="metric-lbl">' + escapeHtml(h.label) + "</span></div>"
           );
         })
@@ -227,7 +225,7 @@
 
     const orcidChip = document.getElementById("hero-orcid-chip");
     if (orcidChip) {
-      if (isPlaceholderValue(p.links.orcid)) {
+      if (isPlaceholder(p.links.orcid)) {
         orcidChip.textContent = "[ADD ORCID]";
         orcidChip.setAttribute("href", "#contact");
       } else {
@@ -239,77 +237,77 @@
     const heroActions = document.getElementById("hero-actions");
     if (heroActions) {
       heroActions.innerHTML =
-        buildActionButton("Download CV", p.links.cv, UI_ICONS.cv, "btn-primary", "profile.links.cv") +
-        buildActionButton("GitHub", p.links.github, UI_ICONS.github, "btn-glass", "profile.links.github") +
-        buildActionButton("LinkedIn", p.links.linkedin, UI_ICONS.linkedin, "btn-glass", "profile.links.linkedin") +
-        buildActionButton("Google Scholar", p.links.scholar, UI_ICONS.scholar, "btn-glass", "profile.links.scholar") +
-        buildActionButton("ORCID", p.links.orcid, UI_ICONS.orcid, "btn-glass", "profile.links.orcid") +
-        '<button type="button" class="btn btn-glass" data-copy-email="' + escapeHtml(p.email) + '">' +
+        buildPillLink("Download CV", p.links.cv, UI_ICONS.cv, "lg-pill--ruby", "profile.links.cv") +
+        buildPillLink("GitHub", p.links.github, UI_ICONS.github, "", "profile.links.github") +
+        buildPillLink("LinkedIn", p.links.linkedin, UI_ICONS.linkedin, "", "profile.links.linkedin") +
+        buildPillLink("Google Scholar", p.links.scholar, UI_ICONS.scholar, "", "profile.links.scholar") +
+        buildPillLink("ORCID", p.links.orcid, UI_ICONS.orcid, "", "profile.links.orcid") +
+        '<button type="button" class="lg-pill" data-copy-email="' + escapeHtml(p.email) + '">' +
         UI_ICONS.copy + '<span class="copy-label">Copy Email</span></button>';
     }
 
-    // Act 2: Exploded-View 3-Beat Narrative Deck + All 6 Research Tracks
-    const interestById = Object.create(null);
-    (DATA.researchInterests || []).forEach(function (ri) { interestById[ri.id] = ri; });
+    // Chapter 02 Exploded-View Beat Deck & 6 Research Cards
+    const byId = Object.create(null);
+    (DATA.researchInterests || []).forEach(function (r) { byId[r.id] = r; });
 
     const beatDeck = document.getElementById("act2-beat-deck");
     if (beatDeck && Array.isArray(cin.act2Beats)) {
       beatDeck.innerHTML = cin.act2Beats
-        .map(function (beat, idx) {
-          const cardsHtml = (beat.interestIds || [])
+        .map(function (b, idx) {
+          const minis = (b.interestIds || [])
             .map(function (id) {
-              const ri = interestById[id];
+              const ri = byId[id];
               if (!ri) return "";
               return (
-                '<div class="beat-mini-track"><h4>' + escapeHtml(ri.title) +
+                '<div class="beat-mini-track lg-card"><h4>' + escapeHtml(ri.title) +
                 "</h4><p>" + escapeHtml(ri.description) + "</p></div>"
               );
             })
             .join("");
-
           return (
-            '<article class="beat-card liquid-glass' + (idx === 0 ? " is-active" : "") + '" data-beat-index="' + idx + '">' +
-            '<span class="beat-tag">' + escapeHtml(beat.step) + " &bull; " + escapeHtml(beat.eyebrow) + "</span>" +
-            '<h3 class="beat-title">' + escapeHtml(beat.title) + "</h3>" +
-            '<p class="beat-summary">' + escapeHtml(beat.summary) + "</p>" +
-            '<div class="beat-tracks-list">' + cardsHtml + "</div></article>"
+            '<article class="beat-card lg-shell' + (idx === 0 ? " is-active" : "") + '" data-beat-index="' + idx + '">' +
+            '<span class="beat-tag">' + escapeHtml(b.step) + " &bull; " + escapeHtml(b.eyebrow) + "</span>" +
+            '<h3 class="beat-title">' + escapeHtml(b.title) + "</h3>" +
+            '<p class="beat-summary">' + escapeHtml(b.summary) + "</p>" +
+            '<div class="beat-tracks-list">' + minis + "</div></article>"
           );
         })
         .join("");
     }
 
-    const researchGrid = document.getElementById("research-grid");
-    if (researchGrid && Array.isArray(DATA.researchInterests)) {
-      researchGrid.innerHTML = DATA.researchInterests
+    const rGrid = document.getElementById("research-grid");
+    if (rGrid && Array.isArray(DATA.researchInterests)) {
+      rGrid.innerHTML = DATA.researchInterests
         .map(function (item) {
           const iconSvg = RESEARCH_ICONS[item.icon] || RESEARCH_ICONS.helix;
-          const tagsHtml = (item.tags || []).map(function (t) { return "<li>" + escapeHtml(t) + "</li>"; }).join("");
+          const tags = (item.tags || [])
+            .map(function (t) { return '<li class="lg-pill lg-pill--xs lg-pill--mono">' + escapeHtml(t) + "</li>"; })
+            .join("");
           return (
-            '<article class="liquid-glass tilt-card research-card reveal">' +
-            '<div class="research-card-top"><div class="research-icon research-icon--' +
-            escapeHtml(item.accent || "teal") + '" aria-hidden="true">' + iconSvg +
-            '</div><span class="research-num">' + escapeHtml(item.index || "") + "</span></div>" +
+            '<article class="lg-card lg-tilt research-card reveal">' +
+            '<div class="research-card-top"><div class="research-icon lg-pill ' + pillToneClass(item.accent) +
+            '" aria-hidden="true">' + iconSvg + '</div><span class="research-num">' + escapeHtml(item.index || "") + "</span></div>" +
             '<h4 class="card-title">' + escapeHtml(item.title) + "</h4>" +
             '<p class="card-text">' + escapeHtml(item.description) + "</p>" +
-            '<ul class="mini-tags">' + tagsHtml + "</ul></article>"
+            '<ul class="mini-tags">' + tags + "</ul></article>"
           );
         })
         .join("");
     }
 
-    // Act 3: Flagship Multi-Omics Showcase + Counters + Project Archive
+    // Chapter 03 Flagship Multi-Omics Showcase + Project Archive
     const flagship = (DATA.projects || []).find(function (pr) { return pr.featured; });
     if (flagship) {
-      const fTitle = document.getElementById("projects-heading");
-      if (fTitle) fTitle.textContent = flagship.title;
-      const fDesc = document.getElementById("flagship-desc");
-      if (fDesc) fDesc.textContent = flagship.description;
-      const fTags = document.getElementById("flagship-tags");
-      if (fTags && Array.isArray(flagship.tags)) {
-        fTags.innerHTML = flagship.tags
+      const ft = document.getElementById("projects-heading");
+      if (ft) ft.textContent = flagship.title;
+      const fd = document.getElementById("flagship-desc");
+      if (fd) fd.textContent = flagship.description;
+      const ftags = document.getElementById("flagship-tags");
+      if (ftags && Array.isArray(flagship.tags)) {
+        ftags.innerHTML = flagship.tags
           .map(function (t, i) {
-            const cls = i === 0 ? "tag tag--crimson" : t.indexOf("SHA") !== -1 ? "tag tag--teal" : "tag";
-            return '<li class="' + cls + '">' + escapeHtml(t) + "</li>";
+            const tone = i === 0 ? "lg-pill--ruby" : t.indexOf("SHA") !== -1 ? "lg-pill--teal" : "";
+            return '<li class="lg-pill ' + tone + ' lg-pill--xs lg-pill--mono">' + escapeHtml(t) + "</li>";
           })
           .join("");
       }
@@ -321,93 +319,92 @@
         .map(function (c) {
           if (c.format === "static") {
             return (
-              '<div class="counter-tile"><span class="counter-val">' + escapeHtml(c.text) +
+              '<div class="counter-tile lg-pill"><span class="counter-val">' + escapeHtml(c.text) +
               '</span><span class="counter-lbl">' + escapeHtml(c.label) + "</span></div>"
             );
           }
-          const initialDisplay = c.format === "comma" ? Number(c.target).toLocaleString("en-US") : String(c.target);
+          const init = c.format === "comma" ? Number(c.target).toLocaleString("en-US") : String(c.target);
           return (
-            '<div class="counter-tile"><span class="counter-val" data-counter-target="' + escapeHtml(c.target) +
+            '<div class="counter-tile lg-pill"><span class="counter-val" data-counter-target="' + escapeHtml(c.target) +
             '" data-counter-suffix="' + escapeHtml(c.suffix || "") +
             '" data-counter-format="' + escapeHtml(c.format || "int") + '">' +
-            escapeHtml(initialDisplay + (c.suffix || "")) +
-            '</span><span class="counter-lbl">' + escapeHtml(c.label) + "</span></div>"
+            escapeHtml(init + (c.suffix || "")) + '</span><span class="counter-lbl">' + escapeHtml(c.label) + "</span></div>"
           );
         })
         .join("");
     }
 
-    const projFilterBar = document.getElementById("project-filters");
-    if (projFilterBar && Array.isArray(DATA.projectFilters)) {
-      projFilterBar.innerHTML = DATA.projectFilters
-        .map(function (f, idx) {
+    const pFilters = document.getElementById("project-filters");
+    if (pFilters && Array.isArray(DATA.projectFilters)) {
+      pFilters.innerHTML = DATA.projectFilters
+        .map(function (f, i) {
           return (
-            '<button type="button" class="filter-pill' + (idx === 0 ? " is-active" : "") +
-            '" data-filter="' + escapeHtml(f.key) + '" aria-pressed="' + (idx === 0 ? "true" : "false") + '">' +
+            '<button type="button" class="filter-pill lg-pill lg-pill--sm' + (i === 0 ? " is-active" : "") +
+            '" data-filter="' + escapeHtml(f.key) + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' +
             escapeHtml(f.label) + "</button>"
           );
         })
         .join("");
     }
 
-    const projectsGrid = document.getElementById("projects-grid");
-    if (projectsGrid && Array.isArray(DATA.projects)) {
-      projectsGrid.innerHTML = DATA.projects
+    const pGrid = document.getElementById("projects-grid");
+    if (pGrid && Array.isArray(DATA.projects)) {
+      pGrid.innerHTML = DATA.projects
         .map(function (proj) {
           const isFeat = Boolean(proj.featured);
           const isPh = Boolean(proj.editablePlaceholder);
+          const live = !isPlaceholder(proj.repoUrl);
           const cats = (proj.categories || []).join(" ");
-          const liveUrl = !isPlaceholderValue(proj.repoUrl);
 
-          const badgesHtml = isFeat
-            ? '<span class="badge badge--crimson">' + escapeHtml(proj.badge) +
-              '</span><span class="badge badge--teal badge--mono">' + escapeHtml(proj.secondaryBadge || "") + "</span>"
-            : '<span class="badge badge--subtle">' + escapeHtml(proj.badge || "Project") + "</span>";
+          const badges = isFeat
+            ? '<span class="lg-pill lg-pill--ruby lg-pill--xs">' + escapeHtml(proj.badge) +
+              '</span><span class="lg-pill lg-pill--teal lg-pill--xs lg-pill--mono">' + escapeHtml(proj.secondaryBadge || "") + "</span>"
+            : '<span class="lg-pill lg-pill--xs">' + escapeHtml(proj.badge || "Project") + "</span>";
 
-          const tagsHtml = (proj.tags || [])
+          const tags = (proj.tags || [])
             .map(function (t, i) {
-              const cls = isFeat && i === 0 ? "tag tag--crimson" : isFeat && t.indexOf("SHA") !== -1 ? "tag tag--teal" : "tag";
-              return '<li class="' + cls + '">' + escapeHtml(t) + "</li>";
+              const tone = isFeat && i === 0 ? "lg-pill--ruby" : isFeat && t.indexOf("SHA") !== -1 ? "lg-pill--teal" : "";
+              return '<li class="lg-pill ' + tone + ' lg-pill--xs lg-pill--mono">' + escapeHtml(t) + "</li>";
             })
             .join("");
 
-          const titleInner = liveUrl
+          const titleInner = live
             ? '<a href="' + escapeHtml(proj.repoUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(proj.title) + "</a>"
             : escapeHtml(proj.title);
 
-          const extBtn = liveUrl
-            ? '<a href="' + escapeHtml(proj.repoUrl) + '" class="project-ext-icon" target="_blank" rel="noopener noreferrer" aria-label="Open ' + escapeHtml(proj.title) + '">' + UI_ICONS.ext + "</a>"
-            : '<button type="button" class="project-ext-icon" data-placeholder-edit="projects (' + escapeHtml(proj.id) + ')" aria-label="Edit project URL">' + UI_ICONS.ext + "</button>";
+          const extBtn = live
+            ? '<a href="' + escapeHtml(proj.repoUrl) + '" class="lg-pill lg-pill--icon" target="_blank" rel="noopener noreferrer" aria-label="Open ' + escapeHtml(proj.title) + '">' + UI_ICONS.ext + "</a>"
+            : '<button type="button" class="lg-pill lg-pill--icon lg-pill--placeholder" data-placeholder-edit="projects (' + escapeHtml(proj.id) + ')" aria-label="Edit project URL">' + UI_ICONS.ext + "</button>";
 
-          let linksHtml = "";
-          if (liveUrl) {
-            linksHtml += '<a href="' + escapeHtml(proj.repoUrl) + '" class="text-link" target="_blank" rel="noopener noreferrer"><span>GitHub Repository</span><span aria-hidden="true">&rarr;</span></a>';
-            if (proj.docsUrl && !isPlaceholderValue(proj.docsUrl)) {
-              linksHtml += '<a href="' + escapeHtml(proj.docsUrl) + '" class="text-link text-link--muted" target="_blank" rel="noopener noreferrer"><span>Reproducibility README</span></a>';
+          let links = "";
+          if (live) {
+            links += '<a href="' + escapeHtml(proj.repoUrl) + '" class="lg-pill lg-pill--teal lg-pill--sm" target="_blank" rel="noopener noreferrer"><span>GitHub Repository</span><span aria-hidden="true">&rarr;</span></a>';
+            if (proj.docsUrl && !isPlaceholder(proj.docsUrl)) {
+              links += '<a href="' + escapeHtml(proj.docsUrl) + '" class="lg-pill lg-pill--sm" target="_blank" rel="noopener noreferrer"><span>Reproducibility README</span></a>';
             }
           } else {
-            linksHtml += '<button type="button" class="text-link text-link--muted" data-placeholder-edit="projects (' + escapeHtml(proj.id) + ')" style="background:none;border:none;padding:0;"><span>Edit in assets/js/site-data.js</span><span aria-hidden="true">&rarr;</span></button>';
+            links += '<button type="button" class="lg-pill lg-pill--sm lg-pill--placeholder" data-placeholder-edit="projects (' + escapeHtml(proj.id) + ')"><span>Edit in assets/js/site-data.js</span><span aria-hidden="true">&rarr;</span></button>';
           }
 
           return (
-            '<article class="liquid-glass tilt-card project-card' +
+            '<article class="lg-card lg-tilt project-card' +
             (isFeat ? " project-card--featured" : "") +
             (isPh ? " project-card--placeholder" : "") +
             ' reveal" data-categories="' + escapeHtml(cats) + '">' +
-            '<div class="project-card-top"><div class="project-badges">' + badgesHtml + "</div>" + extBtn + "</div>" +
+            '<div class="project-card-top"><div class="project-badges">' + badges + "</div>" + extBtn + "</div>" +
             '<h4 class="project-title">' + titleInner + "</h4>" +
             '<p class="project-desc">' + escapeHtml(proj.description) + "</p>" +
-            '<ul class="tag-list">' + tagsHtml + "</ul>" +
-            '<div class="project-links">' + linksHtml + "</div></article>"
+            '<ul class="tag-list">' + tags + "</ul>" +
+            '<div class="project-links">' + links + "</div></article>"
           );
         })
         .join("");
     }
 
-    // Act 4.1: Publications & Presentations
+    // Chapter 04.1 Publications & Presentations
     const pubScholar = document.getElementById("pub-scholar-link");
     if (pubScholar) {
-      if (isPlaceholderValue(p.links.scholar)) {
+      if (isPlaceholder(p.links.scholar)) {
         pubScholar.setAttribute("href", "#publications");
         pubScholar.setAttribute("data-placeholder-edit", "profile.links.scholar");
         pubScholar.removeAttribute("target");
@@ -416,85 +413,83 @@
       }
     }
 
-    const pubFilterBar = document.getElementById("publication-filters");
-    if (pubFilterBar && Array.isArray(DATA.publicationFilters)) {
-      pubFilterBar.innerHTML = DATA.publicationFilters
-        .map(function (f, idx) {
+    const pubFilters = document.getElementById("publication-filters");
+    if (pubFilters && Array.isArray(DATA.publicationFilters)) {
+      pubFilters.innerHTML = DATA.publicationFilters
+        .map(function (f, i) {
           return (
-            '<button type="button" class="filter-pill' + (idx === 0 ? " is-active" : "") +
-            '" data-filter="' + escapeHtml(f.key) + '" aria-pressed="' + (idx === 0 ? "true" : "false") + '">' +
+            '<button type="button" class="filter-pill lg-pill lg-pill--sm' + (i === 0 ? " is-active" : "") +
+            '" data-filter="' + escapeHtml(f.key) + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' +
             escapeHtml(f.label) + "</button>"
           );
         })
         .join("");
     }
 
-    const pubListEl = document.getElementById("publications-list");
-    if (pubListEl && Array.isArray(DATA.publications)) {
-      pubListEl.innerHTML = DATA.publications
+    const pubList = document.getElementById("publications-list");
+    if (pubList && Array.isArray(DATA.publications)) {
+      pubList.innerHTML = DATA.publications
         .map(function (pub) {
-          const tone = pub.statusTone || "teal";
-          const doiBtn = isPlaceholderValue(pub.doiUrl)
-            ? '<button type="button" class="pub-btn pub-btn--placeholder" data-placeholder-edit="publications.' + escapeHtml(pub.id) + '.doiUrl"><span>DOI: ' + escapeHtml(pub.doiLabel || "[ADD DOI]") + "</span></button>"
-            : '<a href="' + escapeHtml(pub.doiUrl) + '" class="pub-btn" target="_blank" rel="noopener noreferrer"><span>DOI: ' + escapeHtml(pub.doiLabel || "Link") + "</span></a>";
-          const paperBtn = isPlaceholderValue(pub.paperUrl)
-            ? '<button type="button" class="pub-btn pub-btn--placeholder" data-placeholder-edit="publications.' + escapeHtml(pub.id) + '.paperUrl"><span>Paper / Preprint</span></button>'
-            : '<a href="' + escapeHtml(pub.paperUrl) + '" class="pub-btn" target="_blank" rel="noopener noreferrer"><span>Paper</span></a>';
-          const codeBtn = pub.codeUrl && !isPlaceholderValue(pub.codeUrl)
-            ? '<a href="' + escapeHtml(pub.codeUrl) + '" class="pub-btn" target="_blank" rel="noopener noreferrer"><span>Code</span></a>'
+          const doiBtn = isPlaceholder(pub.doiUrl)
+            ? '<button type="button" class="lg-pill lg-pill--xs lg-pill--placeholder" data-placeholder-edit="publications.' + escapeHtml(pub.id) + '.doiUrl"><span>DOI: ' + escapeHtml(pub.doiLabel || "[ADD DOI]") + "</span></button>"
+            : '<a href="' + escapeHtml(pub.doiUrl) + '" class="lg-pill lg-pill--xs" target="_blank" rel="noopener noreferrer"><span>DOI: ' + escapeHtml(pub.doiLabel || "Link") + "</span></a>";
+          const paperBtn = isPlaceholder(pub.paperUrl)
+            ? '<button type="button" class="lg-pill lg-pill--xs lg-pill--placeholder" data-placeholder-edit="publications.' + escapeHtml(pub.id) + '.paperUrl"><span>Paper / Preprint</span></button>'
+            : '<a href="' + escapeHtml(pub.paperUrl) + '" class="lg-pill lg-pill--xs" target="_blank" rel="noopener noreferrer"><span>Paper</span></a>';
+          const codeBtn = pub.codeUrl && !isPlaceholder(pub.codeUrl)
+            ? '<a href="' + escapeHtml(pub.codeUrl) + '" class="lg-pill lg-pill--xs" target="_blank" rel="noopener noreferrer"><span>Code</span></a>'
             : "";
 
           return (
             '<li class="pub-item" data-group="publications" data-cite-id="' + escapeHtml(pub.id) + '">' +
             '<div class="pub-year">' + escapeHtml(pub.year) + "</div>" +
             '<div class="pub-body"><div class="pub-meta-top">' +
-            '<span class="badge badge--' + escapeHtml(tone) + '">' + escapeHtml(pub.status) + "</span>" +
+            '<span class="lg-pill ' + pillToneClass(pub.statusTone || "teal") + ' lg-pill--xs">' + escapeHtml(pub.status) + "</span>" +
             '<span class="pub-venue">' + escapeHtml(pub.venue) + "</span></div>" +
             '<h4 class="pub-title">' + escapeHtml(pub.title) + "</h4>" +
             '<p class="pub-authors">' + formatAuthors(pub.authors) + "</p>" +
             '<div class="pub-actions">' + paperBtn + codeBtn + doiBtn +
-            '<button type="button" class="pub-btn pub-btn--cite" data-open-cite="' + escapeHtml(pub.id) + '">' +
+            '<button type="button" class="lg-pill lg-pill--teal lg-pill--xs" data-open-cite="' + escapeHtml(pub.id) + '">' +
             UI_ICONS.cite + "<span>Copy BibTeX</span></button></div></div></li>"
           );
         })
         .join("");
     }
 
-    const presListEl = document.getElementById("presentations-list");
-    if (presListEl && Array.isArray(DATA.presentations)) {
-      presListEl.innerHTML = DATA.presentations
-        .map(function (pres) {
-          const slidesBtn = isPlaceholderValue(pres.slidesUrl)
-            ? '<button type="button" class="pub-btn pub-btn--placeholder" data-placeholder-edit="presentations.' + escapeHtml(pres.id) + '.slidesUrl"><span>Poster / Slides</span></button>'
-            : '<a href="' + escapeHtml(pres.slidesUrl) + '" class="pub-btn" target="_blank" rel="noopener noreferrer"><span>Poster / Slides</span></a>';
-
+    const presList = document.getElementById("presentations-list");
+    if (presList && Array.isArray(DATA.presentations)) {
+      presList.innerHTML = DATA.presentations
+        .map(function (pr) {
+          const slidesBtn = isPlaceholder(pr.slidesUrl)
+            ? '<button type="button" class="lg-pill lg-pill--xs lg-pill--placeholder" data-placeholder-edit="presentations.' + escapeHtml(pr.id) + '.slidesUrl"><span>Poster / Slides</span></button>'
+            : '<a href="' + escapeHtml(pr.slidesUrl) + '" class="lg-pill lg-pill--xs" target="_blank" rel="noopener noreferrer"><span>Poster / Slides</span></a>';
           return (
-            '<li class="pub-item" data-group="presentations" data-cite-id="' + escapeHtml(pres.id) + '">' +
-            '<div class="pub-year">' + escapeHtml(pres.year) + "</div>" +
+            '<li class="pub-item" data-group="presentations" data-cite-id="' + escapeHtml(pr.id) + '">' +
+            '<div class="pub-year">' + escapeHtml(pr.year) + "</div>" +
             '<div class="pub-body"><div class="pub-meta-top">' +
-            '<span class="badge badge--cyan">' + escapeHtml(pres.status) + "</span>" +
-            '<span class="pub-venue">' + escapeHtml(pres.venue) + "</span></div>" +
-            '<h4 class="pub-title">' + escapeHtml(pres.title) + "</h4>" +
-            '<p class="pub-authors">' + formatAuthors(pres.authors) + "</p>" +
+            '<span class="lg-pill lg-pill--cyan lg-pill--xs">' + escapeHtml(pr.status) + "</span>" +
+            '<span class="pub-venue">' + escapeHtml(pr.venue) + "</span></div>" +
+            '<h4 class="pub-title">' + escapeHtml(pr.title) + "</h4>" +
+            '<p class="pub-authors">' + formatAuthors(pr.authors) + "</p>" +
             '<div class="pub-actions">' + slidesBtn +
-            '<button type="button" class="pub-btn pub-btn--cite" data-open-cite="' + escapeHtml(pres.id) + '">' +
+            '<button type="button" class="lg-pill lg-pill--teal lg-pill--xs" data-open-cite="' + escapeHtml(pr.id) + '">' +
             UI_ICONS.cite + "<span>Copy BibTeX</span></button></div></div></li>"
           );
         })
         .join("");
     }
 
-    // Act 4.2: Education, Experience & Honors
+    // Chapter 04.2 Education, Work Experience & Honors
     const eduList = document.getElementById("education-list");
     if (eduList && Array.isArray(DATA.education)) {
       eduList.innerHTML = DATA.education
         .map(function (ed) {
           return (
-            '<li class="timeline-item"><span class="timeline-node timeline-node--crimson" aria-hidden="true"></span>' +
+            '<li class="timeline-item"><span class="timeline-node timeline-node--ruby" aria-hidden="true"></span>' +
             '<div class="timeline-date">' + escapeHtml(ed.period) + "</div>" +
             '<h4 class="timeline-role">' + escapeHtml(ed.degree) + "</h4>" +
             '<p class="timeline-org">' + escapeHtml(ed.institution) + (ed.location ? " &middot; " + escapeHtml(ed.location) : "") + "</p>" +
-            (ed.metric ? '<p class="timeline-metric">' + escapeHtml(ed.metric) + "</p>" : "") +
+            (ed.metric ? '<span class="lg-pill lg-pill--ruby lg-pill--xs lg-pill--mono">' + escapeHtml(ed.metric) + "</span>" : "") +
             (ed.details ? '<p class="timeline-detail">' + escapeHtml(ed.details) + "</p>" : "") + "</li>"
           );
         })
@@ -516,33 +511,36 @@
         .join("");
     }
 
-    const honorsGrid = document.getElementById("honors-grid");
-    if (honorsGrid && Array.isArray(DATA.honorsAndCertificates)) {
-      honorsGrid.innerHTML = DATA.honorsAndCertificates
-        .map(function (hc, idx) {
+    const hGrid = document.getElementById("honors-grid");
+    if (hGrid && Array.isArray(DATA.honorsAndCertificates)) {
+      hGrid.innerHTML = DATA.honorsAndCertificates
+        .map(function (hc, i) {
           const isPh = Boolean(hc.editablePlaceholder);
-          const hasUrl = !isPlaceholderValue(hc.url);
+          const hasUrl = !isPlaceholder(hc.url);
+          const tone = hc.type.indexOf("Honor") !== -1 ? "lg-pill--gold" : "lg-pill--cyan";
           const linkHtml = hasUrl
-            ? '<a href="' + escapeHtml(hc.url) + '" class="text-link" target="_blank" rel="noopener noreferrer"><span>Verify Credential</span><span aria-hidden="true">&nearr;</span></a>'
-            : '<button type="button" class="text-link text-link--muted" data-placeholder-edit="honorsAndCertificates[' + idx + ']" style="background:none;border:none;padding:0;"><span>Add Link in site-data.js</span><span aria-hidden="true">&rarr;</span></button>';
-
+            ? '<a href="' + escapeHtml(hc.url) + '" class="lg-pill lg-pill--teal lg-pill--xs" target="_blank" rel="noopener noreferrer"><span>Verify Credential</span><span aria-hidden="true">&nearr;</span></a>'
+            : '<button type="button" class="lg-pill lg-pill--xs lg-pill--placeholder" data-placeholder-edit="honorsAndCertificates[' + i + ']"><span>Add Link in site-data.js</span><span aria-hidden="true">&rarr;</span></button>';
           return (
-            '<article class="liquid-glass tilt-card honor-card' + (isPh ? " honor-card--placeholder" : "") + '">' +
-            '<div class="honor-top"><span class="badge ' + (hc.type.indexOf("Honor") !== -1 ? "badge--gold" : "badge--cyan") + '">' +
-            escapeHtml(hc.type) + '</span><span class="honor-year">' + escapeHtml(hc.year) + "</span></div>" +
+            '<article class="lg-card lg-tilt honor-card' + (isPh ? " honor-card--placeholder" : "") + '">' +
+            '<div class="honor-top"><span class="lg-pill ' + tone + ' lg-pill--xs">' + escapeHtml(hc.type) +
+            '</span><span class="honor-year">' + escapeHtml(hc.year) + "</span></div>" +
             '<h4 class="honor-title">' + escapeHtml(hc.title) + "</h4>" +
-            '<p class="honor-issuer">' + escapeHtml(hc.issuer) + "</p>" + linkHtml + "</article>"
+            '<p class="honor-issuer">' + escapeHtml(hc.issuer) + "</p><div>" + linkHtml + "</div></article>"
           );
         })
         .join("");
     }
 
-    // Act 4.3: Skills & Languages
+    // Chapter 04.3 Skills & Languages
     const techList = document.getElementById("technical-skills-list");
     if (techList && DATA.skills && Array.isArray(DATA.skills.technical)) {
       techList.innerHTML = DATA.skills.technical
         .map(function (sk) {
-          return '<li class="' + (sk.editablePlaceholder ? "chip--placeholder" : "") + '">' + escapeHtml(sk.label) + "</li>";
+          return (
+            '<li class="lg-pill lg-pill--sm' + (sk.editablePlaceholder ? " lg-pill--placeholder lg-pill--mono" : "") + '">' +
+            escapeHtml(sk.label) + "</li>"
+          );
         })
         .join("");
     }
@@ -555,7 +553,7 @@
           return (
             '<li class="language-item"><div class="language-row"><span class="language-name">' + escapeHtml(lg.name) +
             '</span><span class="language-level">' + escapeHtml(lg.level) + "</span></div>" +
-            '<div class="lang-track" role="progressbar" aria-label="' + escapeHtml(lg.name) +
+            '<div class="lang-track lg-pill" role="progressbar" aria-label="' + escapeHtml(lg.name) +
             ' proficiency" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100">' +
             '<span class="lang-fill" style="--fill:' + pct + '%"></span></div></li>'
           );
@@ -567,68 +565,67 @@
     if (softList && DATA.skills && Array.isArray(DATA.skills.softSkills)) {
       softList.innerHTML = DATA.skills.softSkills
         .map(function (ss) {
-          return '<div class="soft-skill-item"><h4>' + escapeHtml(ss.title) + "</h4><p>" + escapeHtml(ss.detail) + "</p></div>";
+          return '<div class="soft-skill-item lg-card"><h4>' + escapeHtml(ss.title) + "</h4><p>" + escapeHtml(ss.detail) + "</p></div>";
         })
         .join("");
     }
 
-    // Act 4.4: References, Contact & Footer
-    const refStmt = document.getElementById("references-statement");
-    if (refStmt && DATA.references) refStmt.textContent = DATA.references.statement;
-
-    const refPriv = document.getElementById("references-privacy-note");
-    if (refPriv && DATA.references) refPriv.textContent = DATA.references.privacyNote;
-
+    // Chapter 04.4 References, Contact & Footer
+    const refS = document.getElementById("references-statement");
+    if (refS && DATA.references) refS.textContent = DATA.references.statement;
+    const refP = document.getElementById("references-privacy-note");
+    if (refP && DATA.references) refP.textContent = DATA.references.privacyNote;
     const cHead = document.getElementById("contact-heading");
     if (cHead && DATA.contact) cHead.textContent = DATA.contact.heading;
-
     const cSum = document.getElementById("contact-summary");
     if (cSum && DATA.contact) cSum.textContent = DATA.contact.summary;
 
     const emailText = document.getElementById("contact-email-text");
     if (emailText) emailText.textContent = p.email;
-
     const copyBtn = document.getElementById("contact-copy-email-btn");
     if (copyBtn) copyBtn.setAttribute("data-copy-email", p.email);
-
     const mailtoLink = document.getElementById("contact-mailto-link");
     if (mailtoLink) mailtoLink.setAttribute("href", "mailto:" + p.email);
 
     const contactLinks = document.getElementById("contact-links");
     if (contactLinks) {
       contactLinks.innerHTML =
-        buildActionButton("GitHub", p.links.github, UI_ICONS.github, "btn-glass btn-sm", "profile.links.github") +
-        buildActionButton("LinkedIn", p.links.linkedin, UI_ICONS.linkedin, "btn-glass btn-sm", "profile.links.linkedin") +
-        buildActionButton("Google Scholar", p.links.scholar, UI_ICONS.scholar, "btn-glass btn-sm", "profile.links.scholar") +
-        buildActionButton("ORCID", p.links.orcid, UI_ICONS.orcid, "btn-glass btn-sm", "profile.links.orcid") +
-        buildActionButton("CV (PDF)", p.links.cv, UI_ICONS.cv, "btn-glass btn-sm", "profile.links.cv");
+        buildPillLink("GitHub", p.links.github, UI_ICONS.github, "lg-pill--sm", "profile.links.github") +
+        buildPillLink("LinkedIn", p.links.linkedin, UI_ICONS.linkedin, "lg-pill--sm", "profile.links.linkedin") +
+        buildPillLink("Google Scholar", p.links.scholar, UI_ICONS.scholar, "lg-pill--sm", "profile.links.scholar") +
+        buildPillLink("ORCID", p.links.orcid, UI_ICONS.orcid, "lg-pill--sm", "profile.links.orcid") +
+        buildPillLink("CV (PDF)", p.links.cv, UI_ICONS.cv, "lg-pill--sm", "profile.links.cv");
     }
 
-    const footerCopy = document.getElementById("footer-copy");
-    if (footerCopy && DATA.meta) {
-      footerCopy.innerHTML =
-        "&copy; " + escapeHtml(DATA.meta.copyrightYear) + " " + escapeHtml(DATA.meta.copyrightName) + " &bull; Hosted on GitHub Pages";
+    const fCopy = document.getElementById("footer-copy");
+    if (fCopy && DATA.meta) {
+      fCopy.innerHTML = "&copy; " + escapeHtml(DATA.meta.copyrightYear) + " " + escapeHtml(DATA.meta.copyrightName) + " &bull; Hosted on GitHub Pages";
     }
   }
 
   /* --------------------------------------------------------------------------
-     4. Dual Theme Sync (DOM Tokens + Live WebGL2 Shader Uniforms)
+     4. Sliding Liquid-Glass Active Nav Capsule + Dual-Theme Sync
      -------------------------------------------------------------------------- */
+  function positionNavGlider(activeLink) {
+    if (!navGlider || !activeLink || window.innerWidth <= 860) return;
+    navGlider.style.width = activeLink.offsetWidth + "px";
+    navGlider.style.transform = "translate3d(" + activeLink.offsetLeft + "px, 0, 0)";
+    navGlider.style.opacity = "1";
+  }
+
   function applyTheme(themeName) {
     const theme = themeName === "light" ? "light" : "dark";
     root.setAttribute("data-theme", theme);
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute("content", theme === "light" ? "#F4F7FB" : "#040711");
-    }
+    if (metaTheme) metaTheme.setAttribute("content", theme === "light" ? "#EDF2F8" : "#03050B");
 
     if (themeToggle) {
-      const isLight = theme === "light";
-      themeToggle.setAttribute("aria-pressed", String(isLight));
+      const isDay = theme === "light";
+      themeToggle.setAttribute("aria-pressed", String(isDay));
       themeToggle.setAttribute(
         "aria-label",
-        isLight ? "Switch to Obsidian Liquid Glass dark mode" : "Switch to Crystal Editorial light mode"
+        isDay ? "Switch to Cryo-EM Obsidian Night theme" : "Switch to Alabaster Optical Glass Day theme"
       );
     }
 
@@ -636,28 +633,21 @@
       window.Scene3D.setTheme(theme);
     }
 
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch (e) {
-      // Ignore storage access errors
-    }
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* ignore */ }
   }
 
   /* --------------------------------------------------------------------------
-     5. Act 2 Exploded-View Beat Switcher & Callout HUD
+     5. Chapter 02 Exploded-View Beat Switcher & Rolling Counters
      -------------------------------------------------------------------------- */
   function setAct2Beat(beatIdx) {
     const idx = clamp(Number(beatIdx) || 0, 0, 2);
     activeBeatIndex = idx;
 
-    const cards = Array.from(document.querySelectorAll("#act2-beat-deck .beat-card"));
-    cards.forEach(function (c) {
+    document.querySelectorAll("#act2-beat-deck .beat-card").forEach(function (c) {
       c.classList.toggle("is-active", Number(c.dataset.beatIndex) === idx);
     });
-
-    const steps = Array.from(document.querySelectorAll(".beat-step[data-jump-beat]"));
-    steps.forEach(function (btn) {
-      btn.classList.toggle("is-active", Number(btn.dataset.jumpBeat) === idx);
+    document.querySelectorAll(".beat-step[data-jump-beat]").forEach(function (b) {
+      b.classList.toggle("is-active", Number(b.dataset.jumpBeat) === idx);
     });
 
     const hudEl = document.getElementById("act2-hud-callouts");
@@ -666,7 +656,7 @@
       hudEl.innerHTML = (beats[idx].callouts || [])
         .map(function (co) {
           return (
-            '<div class="hud-pill liquid-glass"><span class="hud-code">' +
+            '<div class="hud-callout lg-pill"><span class="hud-code">' +
             escapeHtml(co.code) + "</span><span>" + escapeHtml(co.label) + "</span></div>"
           );
         })
@@ -674,75 +664,68 @@
     }
   }
 
-  /* --------------------------------------------------------------------------
-     6. Rolling Scientific Counter Animation (Act 3 Showcase)
-     -------------------------------------------------------------------------- */
   function triggerRollingCounters() {
-    if (countersAnimated) return;
-    countersAnimated = true;
-
-    const reduced =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (countersStarted) return;
+    countersStarted = true;
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const els = Array.from(document.querySelectorAll("[data-counter-target]"));
     if (reduced || els.length === 0) return;
 
-    const startTime = performance.now();
-    const duration = 1250;
-
-    function tick(now) {
-      const t = clamp((now - startTime) / duration, 0, 1);
+    const t0 = performance.now();
+    const dur = 1250;
+    function step(now) {
+      const t = clamp((now - t0) / dur, 0, 1);
       const eased = 1 - Math.pow(1 - t, 3);
-
       els.forEach(function (el) {
         const target = Number(el.dataset.counterTarget) || 0;
         const suffix = el.dataset.counterSuffix || "";
         const fmt = el.dataset.counterFormat || "int";
-        const val = Math.round(target * eased);
-        el.textContent = (fmt === "comma" ? val.toLocaleString("en-US") : String(val)) + suffix;
+        const v = Math.round(target * eased);
+        el.textContent = (fmt === "comma" ? v.toLocaleString("en-US") : String(v)) + suffix;
       });
-
-      if (t < 1) {
-        window.requestAnimationFrame(tick);
-      }
+      if (t < 1) window.requestAnimationFrame(step);
     }
-    window.requestAnimationFrame(tick);
+    window.requestAnimationFrame(step);
   }
 
   /* --------------------------------------------------------------------------
-     7. Spring-Damped 4-Act Scroll-Scrubbed Choreographer (Rockstar / Apple)
+     6. Spring-Damped 4-Chapter Scroll Choreographer (Zero Scroll-Hijacking)
      -------------------------------------------------------------------------- */
-  function startScrollChoreographer() {
-    const heroTrack = document.getElementById("about");
+  function startChoreographer() {
+    const ch1Track = document.getElementById("about");
     const heroKinetic = document.getElementById("hero-kinetic-wrap");
     const scrollCue = document.getElementById("scroll-cue");
-    const act2Track = document.getElementById("act2-track");
+    const ch2Track = document.getElementById("act2-track");
     const explodeFill = document.getElementById("act2-explode-fill");
-    const act3Track = document.getElementById("act3-track");
+    const explodePct = document.getElementById("act2-explode-pct");
+    const ch3Track = document.getElementById("act3-track");
     const spineWrap = document.getElementById("spine-timeline-wrap");
     const spineFill = document.getElementById("timeline-spine-fill");
     const chapterLinks = Array.from(document.querySelectorAll(".chapter-link[data-chapter]"));
 
-    const navSections = navLinks
-      .map(function (l) { return document.getElementById(l.dataset.section); })
-      .filter(Boolean);
+    const navSections = navLinks.map(function (l) { return document.getElementById(l.dataset.section); }).filter(Boolean);
+    const chSections = chapterLinks.map(function (l) { return document.getElementById(l.dataset.chapter); }).filter(Boolean);
 
-    const chapterSections = chapterLinks
-      .map(function (l) { return document.getElementById(l.dataset.chapter); })
-      .filter(Boolean);
-
-    const reducedMotion =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let scrollTarget = window.scrollY || window.pageYOffset || 0;
     let scrollCurrent = scrollTarget;
+    let lastActiveNavId = "";
 
     function setActiveNav(id) {
+      if (id === lastActiveNavId) return;
+      lastActiveNavId = id;
+      let activeEl = null;
       navLinks.forEach(function (l) {
         const match = l.dataset.section === id;
         l.classList.toggle("is-active", match);
-        if (match) l.setAttribute("aria-current", "location");
-        else l.removeAttribute("aria-current");
+        if (match) {
+          l.setAttribute("aria-current", "location");
+          activeEl = l;
+        } else {
+          l.removeAttribute("aria-current");
+        }
       });
+      if (activeEl) positionNavGlider(activeEl);
     }
 
     function setActiveChapter(id) {
@@ -751,137 +734,108 @@
       });
     }
 
-    function trackProgress(el, scrollY) {
-      if (!el) return { p: 0, inRange: 0 };
+    function measureTrack(el, y) {
+      if (!el) return { p: 0, raw: 0 };
       const top = el.offsetTop;
       const travel = Math.max(1, el.offsetHeight - window.innerHeight);
-      const raw = (scrollY - top) / travel;
-      return {
-        p: clamp(raw, 0, 1),
-        raw: raw,
-        top: top,
-        bottom: top + el.offsetHeight
-      };
+      const raw = (y - top) / travel;
+      return { p: clamp(raw, 0, 1), raw: raw };
     }
 
-    window.addEventListener(
-      "scroll",
-      function () {
-        scrollTarget = window.scrollY || window.pageYOffset || 0;
-      },
-      { passive: true }
-    );
+    window.addEventListener("scroll", function () {
+      scrollTarget = window.scrollY || window.pageYOffset || 0;
+    }, { passive: true });
 
-    // Beat jump buttons inside Act 2
+    window.addEventListener("resize", function () {
+      const curr = navLinks.find(function (l) { return l.classList.contains("is-active"); });
+      if (curr) positionNavGlider(curr);
+    }, { passive: true });
+
     document.querySelectorAll(".beat-step[data-jump-beat]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const idx = Number(btn.dataset.jumpBeat) || 0;
-        if (window.innerWidth < 768 || reducedMotion || !act2Track) {
+        if (window.innerWidth < 768 || reducedMotion || !ch2Track) {
           setAct2Beat(idx);
           return;
         }
-        const travel = Math.max(1, act2Track.offsetHeight - window.innerHeight);
-        const targetFrac = idx === 0 ? 0.14 : idx === 1 ? 0.48 : 0.82;
-        window.scrollTo({
-          top: act2Track.offsetTop + travel * targetFrac,
-          behavior: "smooth"
-        });
+        const travel = Math.max(1, ch2Track.offsetHeight - window.innerHeight);
+        const frac = idx === 0 ? 0.14 : idx === 1 ? 0.48 : 0.82;
+        window.scrollTo({ top: ch2Track.offsetTop + travel * frac, behavior: "smooth" });
       });
     });
 
-    function tickScroll() {
-      // Smooth Rockstar-style spring damping without hijacking native scroll
+    function frame() {
       if (reducedMotion) {
         scrollCurrent = scrollTarget;
       } else {
-        scrollCurrent += (scrollTarget - scrollCurrent) * 0.085;
+        scrollCurrent += (scrollTarget - scrollCurrent) * 0.08;
         if (Math.abs(scrollTarget - scrollCurrent) < 0.25) scrollCurrent = scrollTarget;
       }
 
       const maxDoc = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const globalP = clamp(scrollCurrent / maxDoc, 0, 1);
 
-      if (scrollProgressEl) {
-        scrollProgressEl.style.transform = "scaleX(" + globalP.toFixed(4) + ")";
-      }
-      if (chapterRailFill) {
-        chapterRailFill.style.transform = "scaleY(" + globalP.toFixed(4) + ")";
-      }
+      if (scrollProgressEl) scrollProgressEl.style.transform = "scaleX(" + globalP.toFixed(4) + ")";
+      if (chapterRailFill) chapterRailFill.style.transform = "scaleY(" + globalP.toFixed(4) + ")";
+      if (scrollCue) scrollCue.classList.toggle("is-hidden-cue", scrollCurrent > 40);
 
-      // Hide bottom-center Hero scroll cue once scrolling starts
-      if (scrollCue) {
-        scrollCue.classList.toggle("is-hidden-cue", scrollCurrent > 42);
-      }
+      const desktopScrub = window.innerWidth >= 768 && !reducedMotion;
+      const a1 = measureTrack(ch1Track, scrollCurrent);
+      const a2 = measureTrack(ch2Track, scrollCurrent);
+      const a3 = measureTrack(ch3Track, scrollCurrent);
 
-      const isDesktopScrub = window.innerWidth >= 768 && !reducedMotion;
-
-      // --- Compute per-Act local progress ---
-      const a1 = trackProgress(heroTrack, scrollCurrent);
-      const a2 = trackProgress(act2Track, scrollCurrent);
-      const a3 = trackProgress(act3Track, scrollCurrent);
-
-      // Act 1 Hero kinetic fly-through fade & lift (0.45 -> 1.00)
+      // Chapter 01 Hero fly-through fade & lift
       if (heroKinetic) {
-        if (isDesktopScrub) {
-          const flyFade = smoothstep(0.45, 0.96, a1.p);
-          heroKinetic.style.opacity = (1 - flyFade).toFixed(3);
+        if (desktopScrub) {
+          const fade = smoothstep(0.45, 0.96, a1.p);
+          heroKinetic.style.opacity = (1 - fade).toFixed(3);
           heroKinetic.style.transform =
-            "translate3d(0," + (-flyFade * 46).toFixed(1) + "px,0) scale(" + (1 - flyFade * 0.055).toFixed(4) + ")";
+            "translate3d(0," + (-fade * 44).toFixed(1) + "px,0) scale(" + (1 - fade * 0.05).toFixed(4) + ")";
         } else {
           heroKinetic.style.opacity = "1";
           heroKinetic.style.transform = "none";
         }
       }
 
-      // Act 2 Exploded-View Beats & Separation Meter
-      if (act2Track && isDesktopScrub) {
-        const desiredBeat = a2.p < 0.33 ? 0 : a2.p < 0.66 ? 1 : 2;
-        if (desiredBeat !== activeBeatIndex && a2.raw > -0.25 && a2.raw < 1.25) {
-          setAct2Beat(desiredBeat);
-        }
-        if (explodeFill) {
-          const expVis = smoothstep(0.22, 0.56, a2.p);
-          explodeFill.style.transform = "scaleX(" + expVis.toFixed(4) + ")";
-        }
-      } else if (explodeFill) {
-        const expFallback = activeBeatIndex === 1 ? 0.92 : activeBeatIndex === 2 ? 1.0 : 0.18;
-        explodeFill.style.transform = "scaleX(" + expFallback + ")";
+      // Chapter 02 Exploded-View Beats & Telemetry Readout
+      if (ch2Track && desktopScrub) {
+        const desired = a2.p < 0.33 ? 0 : a2.p < 0.66 ? 1 : 2;
+        if (desired !== activeBeatIndex && a2.raw > -0.25 && a2.raw < 1.25) setAct2Beat(desired);
+        const expVal = smoothstep(0.22, 0.56, a2.p);
+        if (explodeFill) explodeFill.style.transform = "scaleX(" + expVal.toFixed(4) + ")";
+        if (explodePct) explodePct.textContent = String(Math.round(expVal * 100)).padStart(2, "0") + "%";
+      } else {
+        const expFb = activeBeatIndex === 1 ? 0.92 : activeBeatIndex === 2 ? 1.0 : 0.16;
+        if (explodeFill) explodeFill.style.transform = "scaleX(" + expFb + ")";
+        if (explodePct) explodePct.textContent = String(Math.round(expFb * 100)).padStart(2, "0") + "%";
       }
 
-      // Act 3 Rolling Counters Trigger
-      if (act3Track && !countersAnimated) {
-        const rect3 = act3Track.getBoundingClientRect();
-        if (rect3.top < window.innerHeight * 0.72) {
-          triggerRollingCounters();
-        }
+      // Chapter 03 Rolling Counters
+      if (ch3Track && !countersStarted) {
+        if (ch3Track.getBoundingClientRect().top < window.innerHeight * 0.72) triggerRollingCounters();
       }
 
-      // Act 4 Glowing Timeline Spine Fill
+      // Chapter 04 Glowing Vertical Timeline Spine
       if (spineWrap && spineFill) {
         const sr = spineWrap.getBoundingClientRect();
         const sp = clamp((window.innerHeight * 0.72 - sr.top) / Math.max(1, sr.height), 0, 1);
         spineFill.style.transform = "scaleY(" + sp.toFixed(4) + ")";
       }
 
-      // --- Compute smooth blended 3D Act Weights for WebGL2 GPU Engine ---
+      // Continuous blended chapter weights into WebGL2 GPU Engine
       const midY = scrollCurrent + window.innerHeight * 0.5;
       const pubEl = document.getElementById("publications");
       const pubTop = pubEl ? pubEl.offsetTop : maxDoc;
 
-      const t01 = act2Track ? smoothstep(act2Track.offsetTop - window.innerHeight * 0.55, act2Track.offsetTop + window.innerHeight * 0.15, midY) : 0;
-      const t12 = act3Track ? smoothstep(act3Track.offsetTop - window.innerHeight * 0.55, act3Track.offsetTop + window.innerHeight * 0.15, midY) : 0;
+      const t01 = ch2Track ? smoothstep(ch2Track.offsetTop - window.innerHeight * 0.55, ch2Track.offsetTop + window.innerHeight * 0.15, midY) : 0;
+      const t12 = ch3Track ? smoothstep(ch3Track.offsetTop - window.innerHeight * 0.55, ch3Track.offsetTop + window.innerHeight * 0.15, midY) : 0;
       const t23 = smoothstep(pubTop - window.innerHeight * 0.55, pubTop + window.innerHeight * 0.15, midY);
 
-      const w0 = 1 - t01;
-      const w1 = t01 * (1 - t12);
-      const w2 = t12 * (1 - t23);
-      const w3 = t23;
-
       if (window.Scene3D && typeof window.Scene3D.setTimeline === "function") {
-        window.Scene3D.setTimeline([w0, w1, w2, w3], [a1.p, a2.p, a3.p, globalP]);
+        window.Scene3D.setTimeline([1 - t01, t01 * (1 - t12), t12 * (1 - t23), t23], [a1.p, a2.p, a3.p, globalP]);
       }
 
-      // --- Scroll-Spy for Floating Top Nav & Right Chapter Rail ---
+      // Scroll-Spy for Floating Nav Glider & Right Chapter Rail
       const nearBottom = scrollTarget + window.innerHeight >= document.documentElement.scrollHeight - 40;
       if (navSections.length > 0) {
         if (nearBottom) {
@@ -889,166 +843,141 @@
         } else {
           let activeId = navSections[0].id;
           for (let i = 0; i < navSections.length; i++) {
-            if (navSections[i].getBoundingClientRect().top <= 160) {
-              activeId = navSections[i].id;
-            }
+            if (navSections[i].getBoundingClientRect().top <= 160) activeId = navSections[i].id;
           }
           setActiveNav(activeId);
         }
       }
 
-      if (chapterSections.length > 0) {
+      if (chSections.length > 0) {
         if (nearBottom) {
-          setActiveChapter(chapterSections[chapterSections.length - 1].id);
+          setActiveChapter(chSections[chSections.length - 1].id);
         } else {
-          let activeCh = chapterSections[0].id;
-          for (let i = 0; i < chapterSections.length; i++) {
-            if (chapterSections[i].getBoundingClientRect().top <= window.innerHeight * 0.42) {
-              activeCh = chapterSections[i].id;
-            }
+          let activeCh = chSections[0].id;
+          for (let i = 0; i < chSections.length; i++) {
+            if (chSections[i].getBoundingClientRect().top <= window.innerHeight * 0.42) activeCh = chSections[i].id;
           }
           setActiveChapter(activeCh);
         }
       }
 
-      window.requestAnimationFrame(tickScroll);
+      window.requestAnimationFrame(frame);
     }
 
     setAct2Beat(0);
-    window.requestAnimationFrame(tickScroll);
+    if (navLinks[0]) positionNavGlider(navLinks[0]);
+    window.requestAnimationFrame(frame);
   }
 
   /* --------------------------------------------------------------------------
-     8. Liquid Glass Cursor Caustics (--mx, --my) & 3D Perspective Card Tilt
+     7. Cursor Caustic Sheen (--mx, --my) & GPU 3D Perspective Tilt
      -------------------------------------------------------------------------- */
-  function bindLiquidTiltCards() {
-    const finePointer =
+  function bindOpticalTilt() {
+    const fine =
       window.matchMedia &&
       window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!finePointer) return;
+    if (!fine) return;
 
-    const cards = Array.from(document.querySelectorAll(".tilt-card"));
-    cards.forEach(function (card) {
+    document.querySelectorAll(".lg-tilt").forEach(function (card) {
       card.addEventListener("pointermove", function (e) {
-        const rect = card.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
-
-        const px = (e.clientX - rect.left) / rect.width;
-        const py = (e.clientY - rect.top) / rect.height;
+        const r = card.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
         card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
         card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
 
         if (window.Scene3D && window.Scene3D.isPaused()) return;
-        const rotY = (px - 0.5) * 6.8;
-        const rotX = (0.5 - py) * 5.2;
+        const rotY = (px - 0.5) * 6.2;
+        const rotX = (0.5 - py) * 4.8;
         card.style.transform =
           "perspective(980px) rotateX(" + rotX.toFixed(2) + "deg) rotateY(" + rotY.toFixed(2) + "deg) translateY(-3px)";
       });
-
-      card.addEventListener("pointerleave", function () {
-        card.style.transform = "";
-      });
+      card.addEventListener("pointerleave", function () { card.style.transform = ""; });
     });
   }
 
   /* --------------------------------------------------------------------------
-     9. Interactive Filters, Expandable 6-Track Grid, BibTeX Modal & Controls
+     8. Filters, Research Grid Toggle, BibTeX Modal, HUD & Drawer Controls
      -------------------------------------------------------------------------- */
-  function bindProjectFilters() {
-    const bar = document.getElementById("project-filters");
-    const grid = document.getElementById("projects-grid");
-    const status = document.getElementById("projects-filter-status");
-    if (!bar || !grid) return;
+  function bindFilters() {
+    // Projects
+    const pBar = document.getElementById("project-filters");
+    const pGrid = document.getElementById("projects-grid");
+    const pStat = document.getElementById("projects-filter-status");
+    if (pBar && pGrid) {
+      const pills = Array.from(pBar.querySelectorAll(".filter-pill"));
+      const cards = Array.from(pGrid.querySelectorAll(".project-card"));
+      if (pStat) pStat.textContent = "Showing " + cards.length + " of " + cards.length + " projects";
 
-    const pills = Array.from(bar.querySelectorAll(".filter-pill"));
-    const cards = Array.from(grid.querySelectorAll(".project-card"));
-
-    function updateStatus(n) {
-      if (status) status.textContent = "Showing " + n + " of " + cards.length + (n === 1 ? " project" : " projects");
-    }
-    updateStatus(cards.length);
-
-    pills.forEach(function (pill) {
-      pill.addEventListener("click", function () {
-        const key = pill.dataset.filter || "all";
-        let vis = 0;
-        cards.forEach(function (c) {
-          const cats = (c.dataset.categories || "").split(/\s+/).filter(Boolean);
-          const show = key === "all" || cats.includes(key);
-          c.classList.toggle("is-hidden", !show);
-          if (show) {
-            vis += 1;
-            c.classList.add("is-visible");
-          }
+      pills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          const key = pill.dataset.filter || "all";
+          let n = 0;
+          cards.forEach(function (c) {
+            const cats = (c.dataset.categories || "").split(/\s+/).filter(Boolean);
+            const show = key === "all" || cats.includes(key);
+            c.classList.toggle("is-hidden", !show);
+            if (show) { n += 1; c.classList.add("is-visible"); }
+          });
+          pills.forEach(function (b) {
+            const on = b === pill;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-pressed", String(on));
+          });
+          if (pStat) pStat.textContent = "Showing " + n + " of " + cards.length + (n === 1 ? " project" : " projects");
         });
-        pills.forEach(function (b) {
-          const on = b === pill;
-          b.classList.toggle("is-active", on);
-          b.setAttribute("aria-pressed", String(on));
-        });
-        updateStatus(vis);
       });
-    });
-  }
+    }
 
-  function bindPublicationFilters() {
-    const bar = document.getElementById("publication-filters");
+    // Publications & Presentations
+    const pubBar = document.getElementById("publication-filters");
     const pubBlock = document.getElementById("publications-block");
     const presBlock = document.getElementById("presentations-block");
-    const status = document.getElementById("publications-filter-status");
-    if (!bar) return;
+    const pubStat = document.getElementById("publications-filter-status");
+    if (pubBar) {
+      const pills = Array.from(pubBar.querySelectorAll(".filter-pill"));
+      const items = Array.from(document.querySelectorAll("#publications-list .pub-item, #presentations-list .pub-item"));
+      if (pubStat) pubStat.textContent = "Showing " + items.length + " of " + items.length + " entries";
 
-    const pills = Array.from(bar.querySelectorAll(".filter-pill"));
-    const allItems = Array.from(document.querySelectorAll("#publications-list .pub-item, #presentations-list .pub-item"));
-
-    function updateStatus(n) {
-      if (status) status.textContent = "Showing " + n + " of " + allItems.length + (n === 1 ? " entry" : " entries");
-    }
-    updateStatus(allItems.length);
-
-    pills.forEach(function (pill) {
-      pill.addEventListener("click", function () {
-        const key = pill.dataset.filter || "all";
-        let vis = 0;
-        let pubVis = 0;
-        let presVis = 0;
-
-        allItems.forEach(function (item) {
-          const grp = item.dataset.group || "";
-          const show = key === "all" || grp === key;
-          item.classList.toggle("is-hidden", !show);
-          if (show) {
-            vis += 1;
-            if (grp === "publications") pubVis += 1;
-            if (grp === "presentations") presVis += 1;
-          }
+      pills.forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          const key = pill.dataset.filter || "all";
+          let vis = 0, pV = 0, prV = 0;
+          items.forEach(function (it) {
+            const grp = it.dataset.group || "";
+            const show = key === "all" || grp === key;
+            it.classList.toggle("is-hidden", !show);
+            if (show) {
+              vis += 1;
+              if (grp === "publications") pV += 1;
+              if (grp === "presentations") prV += 1;
+            }
+          });
+          if (pubBlock) pubBlock.classList.toggle("is-hidden", pV === 0);
+          if (presBlock) presBlock.classList.toggle("is-hidden", prV === 0);
+          pills.forEach(function (b) {
+            const on = b === pill;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-pressed", String(on));
+          });
+          if (pubStat) pubStat.textContent = "Showing " + vis + " of " + items.length + (vis === 1 ? " entry" : " entries");
         });
-
-        if (pubBlock) pubBlock.classList.toggle("is-hidden", pubVis === 0);
-        if (presBlock) presBlock.classList.toggle("is-hidden", presVis === 0);
-
-        pills.forEach(function (b) {
-          const on = b === pill;
-          b.classList.toggle("is-active", on);
-          b.setAttribute("aria-pressed", String(on));
-        });
-        updateStatus(vis);
       });
-    });
-  }
+    }
 
-  function bindResearchGridToggle() {
-    const btn = document.getElementById("toggle-research-grid");
-    const lbl = document.getElementById("toggle-research-grid-label");
-    const grid = document.getElementById("research-grid");
-    if (!btn || !grid) return;
-
-    btn.addEventListener("click", function () {
-      const compact = grid.classList.toggle("is-compact");
-      btn.setAttribute("aria-expanded", String(!compact));
-      if (lbl) lbl.textContent = compact ? "Expand Descriptions" : "Compact View";
-    });
+    // Compact / Expand 6-Track Research Grid
+    const rToggle = document.getElementById("toggle-research-grid");
+    const rLabel = document.getElementById("toggle-research-grid-label");
+    const rGrid = document.getElementById("research-grid");
+    if (rToggle && rGrid) {
+      rToggle.addEventListener("click", function () {
+        const compact = rGrid.classList.toggle("is-compact");
+        rToggle.setAttribute("aria-expanded", String(!compact));
+        if (rLabel) rLabel.textContent = compact ? "Expand Descriptions" : "Compact View";
+      });
+    }
   }
 
   function bindCitationModal() {
@@ -1058,71 +987,59 @@
     const closeBtn = document.getElementById("cite-modal-close");
     const copyBtn = document.getElementById("cite-copy-btn");
     const copyLabel = document.getElementById("cite-copy-label");
-    const downloadBtn = document.getElementById("cite-download-btn");
+    const dlBtn = document.getElementById("cite-download-btn");
     const tabs = Array.from(document.querySelectorAll("[data-cite-tab]"));
     if (!modal || !DATA) return;
 
-    const lookup = Object.create(null);
-    (DATA.publications || []).concat(DATA.presentations || []).forEach(function (entry) {
-      lookup[entry.id] = entry;
-    });
+    const map = Object.create(null);
+    (DATA.publications || []).concat(DATA.presentations || []).forEach(function (e) { map[e.id] = e; });
 
     let active = { id: "", title: "", bibtex: "", plain: "", mode: "bibtex" };
 
-    function renderModal() {
+    function render() {
       const isBib = active.mode === "bibtex";
       if (codeEl) codeEl.textContent = isBib ? active.bibtex : active.plain;
       tabs.forEach(function (t) {
-        const sel = t.dataset.citeTab === active.mode;
-        t.classList.toggle("is-active", sel);
-        t.setAttribute("aria-selected", String(sel));
+        const on = t.dataset.citeTab === active.mode;
+        t.classList.toggle("is-active", on);
+        t.setAttribute("aria-selected", String(on));
       });
       if (copyLabel) copyLabel.textContent = isBib ? "Copy BibTeX" : "Copy Citation";
       if (copyBtn) copyBtn.classList.remove("is-copied");
     }
 
-    function openFor(id) {
-      const entry = lookup[id];
+    function open(id) {
+      const entry = map[id];
       if (!entry) return;
-      active = {
-        id: entry.id,
-        title: entry.title,
-        bibtex: (entry.bibtex || "").trim(),
-        plain: (entry.citationPlain || "").trim(),
-        mode: "bibtex"
-      };
+      active = { id: entry.id, title: entry.title, bibtex: (entry.bibtex || "").trim(), plain: (entry.citationPlain || "").trim(), mode: "bibtex" };
       if (titleEl) titleEl.textContent = active.title;
-      renderModal();
+      render();
       if (typeof modal.showModal === "function") modal.showModal();
       else modal.setAttribute("open", "");
     }
 
-    function closeModal() {
+    function close() {
       if (typeof modal.close === "function") modal.close();
       else modal.removeAttribute("open");
     }
 
     document.addEventListener("click", function (e) {
-      const trigger = e.target.closest("[data-open-cite]");
-      if (trigger) openFor(trigger.getAttribute("data-open-cite"));
+      const t = e.target.closest("[data-open-cite]");
+      if (t) open(t.getAttribute("data-open-cite"));
     });
-
     tabs.forEach(function (t) {
       t.addEventListener("click", function () {
         active.mode = t.dataset.citeTab === "plain" ? "plain" : "bibtex";
-        renderModal();
+        render();
       });
     });
-
-    if (closeBtn) closeBtn.addEventListener("click", closeModal);
-    modal.addEventListener("click", function (e) {
-      if (e.target === modal) closeModal();
-    });
+    if (closeBtn) closeBtn.addEventListener("click", close);
+    modal.addEventListener("click", function (e) { if (e.target === modal) close(); });
 
     if (copyBtn) {
       copyBtn.addEventListener("click", async function () {
-        const text = active.mode === "bibtex" ? active.bibtex : active.plain;
-        const ok = await copyToClipboard(text);
+        const payload = active.mode === "bibtex" ? active.bibtex : active.plain;
+        const ok = await copyText(payload);
         if (ok) {
           copyBtn.classList.add("is-copied");
           if (copyLabel) copyLabel.textContent = "Copied!";
@@ -1135,8 +1052,8 @@
       });
     }
 
-    if (downloadBtn) {
-      downloadBtn.addEventListener("click", function () {
+    if (dlBtn) {
+      dlBtn.addEventListener("click", function () {
         if (!active.bibtex) return;
         const blob = new Blob([active.bibtex + "\n"], { type: "application/x-bibtex;charset=utf-8" });
         const url = URL.createObjectURL(blob);
@@ -1152,41 +1069,67 @@
     }
   }
 
-  function bindMobileDrawer() {
-    if (!mobileMenuToggle || !primaryNav) return;
+  function bindSceneHUDAndDrawer() {
+    // Bottom-Right 3D Optical HUD Controls
+    const opts = Array.from(document.querySelectorAll("[data-scene-mode]"));
+    const motionBtn = document.getElementById("scene-motion-toggle");
+    const labels = { auto: "Auto Scroll-Scrubbed", "0": "Optical DNA Helix", "1": "Exploded Lentiviral Vector", "2": "3D Multi-Omics Manifold" };
 
-    function setOpen(open) {
-      primaryNav.classList.toggle("is-open", open);
-      mobileMenuToggle.setAttribute("aria-expanded", String(open));
-      mobileMenuToggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+    opts.forEach(function (opt) {
+      opt.addEventListener("click", function () {
+        const mode = opt.getAttribute("data-scene-mode") || "auto";
+        opts.forEach(function (b) {
+          const on = b === opt;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+        if (window.Scene3D && typeof window.Scene3D.setManualChapter === "function") {
+          window.Scene3D.setManualChapter(mode === "auto" ? -1 : Number(mode));
+        }
+        showToast("3D Optics: " + (labels[mode] || "Active"));
+      });
+    });
+
+    if (motionBtn && window.Scene3D) {
+      function syncMotion() {
+        const p = window.Scene3D.isPaused();
+        motionBtn.setAttribute("aria-pressed", String(p));
+        motionBtn.setAttribute("aria-label", p ? "Resume 3D motion" : "Pause 3D motion");
+      }
+      syncMotion();
+      motionBtn.addEventListener("click", function () {
+        const next = !window.Scene3D.isPaused();
+        window.Scene3D.setPaused(next);
+        syncMotion();
+        showToast(next ? "3D GPU motion paused" : "3D GPU motion resumed");
+      });
     }
 
-    mobileMenuToggle.addEventListener("click", function () {
-      setOpen(mobileMenuToggle.getAttribute("aria-expanded") !== "true");
-    });
-
-    navLinks.forEach(function (link) {
-      link.addEventListener("click", function () { setOpen(false); });
-    });
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") setOpen(false);
-    });
-
-    document.addEventListener("click", function (e) {
-      if (primaryNav.classList.contains("is-open") && !primaryNav.contains(e.target) && !mobileMenuToggle.contains(e.target)) {
-        setOpen(false);
+    // Mobile Liquid Glass Drawer
+    if (mobileMenuToggle && primaryNav) {
+      function setOpen(open) {
+        primaryNav.classList.toggle("is-open", open);
+        mobileMenuToggle.setAttribute("aria-expanded", String(open));
       }
-    });
-  }
+      mobileMenuToggle.addEventListener("click", function () {
+        setOpen(mobileMenuToggle.getAttribute("aria-expanded") !== "true");
+      });
+      navLinks.forEach(function (l) { l.addEventListener("click", function () { setOpen(false); }); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+      document.addEventListener("click", function (e) {
+        if (primaryNav.classList.contains("is-open") && !primaryNav.contains(e.target) && !mobileMenuToggle.contains(e.target)) {
+          setOpen(false);
+        }
+      });
+    }
 
-  function bindDelegatedActions() {
+    // Global Email Copy & Placeholder Hints
     document.addEventListener("click", async function (e) {
       const emailBtn = e.target.closest("[data-copy-email]");
       if (emailBtn) {
         const email = emailBtn.getAttribute("data-copy-email");
         if (!email) return;
-        const ok = await copyToClipboard(email);
+        const ok = await copyText(email);
         if (ok) {
           emailBtn.classList.add("is-copied");
           const lbl = emailBtn.querySelector(".copy-label");
@@ -1206,65 +1149,24 @@
       const phBtn = e.target.closest("[data-placeholder-edit]");
       if (phBtn) {
         e.preventDefault();
-        const keyPath = phBtn.getAttribute("data-placeholder-edit") || "site-data.js";
-        showToast("Editable placeholder — update " + keyPath + " in assets/js/site-data.js");
+        showToast("Editable placeholder — update " + (phBtn.getAttribute("data-placeholder-edit") || "site-data.js") + " in assets/js/site-data.js");
       }
     });
   }
 
-  function bindSceneControls() {
-    const pills = Array.from(document.querySelectorAll("[data-scene-mode]"));
-    const motionBtn = document.getElementById("scene-motion-toggle");
-    const names = { auto: "Auto Scroll-Scrubbed", "0": "DNA / RNA Helix", "1": "Exploded Lentiviral Capsid", "2": "3D Multi-Omics Manifold" };
-
-    pills.forEach(function (pill) {
-      pill.addEventListener("click", function () {
-        const mode = pill.getAttribute("data-scene-mode") || "auto";
-        pills.forEach(function (b) {
-          const on = b === pill;
-          b.classList.toggle("is-active", on);
-          b.setAttribute("aria-pressed", String(on));
-        });
-        if (window.Scene3D && typeof window.Scene3D.setManualAct === "function") {
-          window.Scene3D.setManualAct(mode === "auto" ? -1 : Number(mode));
-        }
-        showToast("3D Stage: " + (names[mode] || "Active"));
-      });
-    });
-
-    if (motionBtn && window.Scene3D) {
-      function syncMotionUI() {
-        const paused = window.Scene3D.isPaused();
-        motionBtn.setAttribute("aria-pressed", String(paused));
-        motionBtn.setAttribute("aria-label", paused ? "Resume 3D motion" : "Pause 3D motion");
-        motionBtn.setAttribute("title", paused ? "Resume 3D Motion" : "Pause / Reduce 3D Motion");
-      }
-      syncMotionUI();
-      motionBtn.addEventListener("click", function () {
-        const nextPaused = !window.Scene3D.isPaused();
-        window.Scene3D.setPaused(nextPaused);
-        syncMotionUI();
-        showToast(nextPaused ? "3D GPU motion paused" : "3D GPU motion resumed");
-      });
-    }
-  }
-
-  function bindScrollReveals() {
+  function bindReveals() {
     const els = Array.from(document.querySelectorAll(".reveal"));
-    const reduced =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced || typeof IntersectionObserver === "undefined") {
       els.forEach(function (el) { el.classList.add("is-visible"); });
       return;
     }
-
     const obs = new IntersectionObserver(
       function (entries, observer) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            observer.unobserve(entry.target);
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            en.target.classList.add("is-visible");
+            observer.unobserve(en.target);
           }
         });
       },
@@ -1274,16 +1176,16 @@
   }
 
   /* --------------------------------------------------------------------------
-     10. Bootstrap Application
+     9. Bootstrap Everything Cleanly
      -------------------------------------------------------------------------- */
-  hydrateFromSiteData();
+  hydrateSite();
 
   const canvasEl = document.getElementById("scene-3d-canvas");
   if (canvasEl && window.Scene3D && typeof window.Scene3D.init === "function") {
     window.Scene3D.init(canvasEl);
     const gpuBadge = document.getElementById("gpu-badge");
-    if (gpuBadge && typeof window.Scene3D.getBackendName === "function") {
-      gpuBadge.textContent = window.Scene3D.getBackendName() === "webgl2" ? "WebGL2 3D Lab" : "3D Canvas Lab";
+    if (gpuBadge && typeof window.Scene3D.getBackend === "function") {
+      gpuBadge.textContent = window.Scene3D.getBackend() === "webgl2" ? "WebGL2 Optics" : "3D Optics";
     }
   }
 
@@ -1292,18 +1194,14 @@
     themeToggle.addEventListener("click", function () {
       const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
       applyTheme(next);
-      showToast(next === "light" ? "Crystal Nature Editorial (Light)" : "Obsidian Molecular Liquid Glass (Dark)");
+      showToast(next === "light" ? "Alabaster Optical Glass Studio (Day)" : "Cryo-EM Obsidian Optics (Night)");
     });
   }
 
-  bindSceneControls();
-  bindMobileDrawer();
-  bindProjectFilters();
-  bindPublicationFilters();
-  bindResearchGridToggle();
+  bindSceneHUDAndDrawer();
+  bindFilters();
   bindCitationModal();
-  bindDelegatedActions();
-  bindLiquidTiltCards();
-  bindScrollReveals();
-  startScrollChoreographer();
+  bindOpticalTilt();
+  bindReveals();
+  startChoreographer();
 })();
