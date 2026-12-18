@@ -205,13 +205,11 @@ window.SITE_DATA = {
 
   /* --------------------------------------------------------------------------
      4. PUBLICATIONS, PREPRINTS & PRESENTATIONS
-     Categories: "gene-therapy" | "regenerative-biology" | "presentations"
      -------------------------------------------------------------------------- */
   publicationFilters: [
     { key: "all", label: "All" },
-    { key: "gene-therapy", label: "Gene Therapy & Viral Vectors" },
-    { key: "regenerative-biology", label: "Regenerative Biology" },
-    { key: "presentations", label: "Posters & Presentations" }
+    { key: "publications", label: "Publications" },
+    { key: "presentations", label: "Presentations" }
   ],
 
   publications: [
@@ -485,5 +483,72 @@ window.SITE_DATA = {
     heading: "Correspondence & Research Inquiries",
     summary:
       "I welcome discussions on graduate research opportunities, lentiviral vector & CAR-T collaborations, and reproducible computational genomics software."
+  },
+
+  /* --------------------------------------------------------------------------
+     8. CINEMATIC 4-ACT 3D SCROLLYTELLING CHAPTERS & METRICS
+     (Edit chapter labels, exploded-view callouts, or showcase stats anytime)
+     -------------------------------------------------------------------------- */
+  cinematic: {
+    scrollPrompt: "Scroll to Explore the 3D Lab",
+
+    chapters: [
+      { id: "about", code: "01", label: "Helix" },
+      { id: "research", code: "02", label: "Vector Lab" },
+      { id: "projects", code: "03", label: "Multi-Omics" },
+      { id: "publications", code: "04", label: "Publications" },
+      { id: "experience", code: "05", label: "Journey" },
+      { id: "contact", code: "06", label: "Contact" }
+    ],
+
+    // Act 2 Exploded-View Molecular Lab Beats (mapped to researchInterests indices)
+    act2Beats: [
+      {
+        step: "BEAT 01 / 03",
+        eyebrow: "Assembled Lentiviral Vector Architecture",
+        title: "Precision Gene Delivery & Vector Engineering",
+        summary:
+          "Engineering self-inactivating HIV-1 lentiviral vectors and hybrid genetic modification systems optimized for durable therapeutic payload delivery and clinical biosafety.",
+        interestIds: ["lentiviral-vectors", "gene-therapy"],
+        callouts: [
+          { code: "ENV", label: "gp120 / gp41 Tropism Spikes" },
+          { code: "SIN", label: "3\u2032-LTR Safety Architecture" }
+        ]
+      },
+      {
+        step: "BEAT 02 / 03",
+        eyebrow: "3D Exploded View \u2022 Capsid & CAR-T Synapse",
+        title: "CAR-T Immunotherapy & HIV-1 Latency Biology",
+        summary:
+          "Radially dissecting the viral envelope, p24 geodesic capsid, and dual ssRNA core alongside chimeric antigen receptor T-cell targeting for hematologic malignancies.",
+        interestIds: ["car-t-therapy", "hiv-pathogenesis"],
+        callouts: [
+          { code: "SHELL", label: "Lipid Bilayer Envelope" },
+          { code: "p24", label: "Geodesic Capsid Facets" },
+          { code: "ssRNA", label: "Dual Viral Genome + Integrase" },
+          { code: "CAR-T", label: "Chimeric Receptor Synapse" }
+        ]
+      },
+      {
+        step: "BEAT 03 / 03",
+        eyebrow: "Computational Genomics & Translational Bridge",
+        title: "AI-Assisted Bioinformatics & Pharmacogenomics",
+        summary:
+          "Dissolving structural biology into pathway-constrained neural networks, multi-tissue transcriptomics, Mendelian randomization, and precision oncology biomarkers in Python & R.",
+        interestIds: ["computational-genomics", "pharmacogenomics"],
+        callouts: [
+          { code: "OMICS", label: "Python / R Reproducible Pipelines" },
+          { code: "PGx", label: "Translational Clinical Stratification" }
+        ]
+      }
+    ],
+
+    // Act 3 Flagship Multi-Omics Showcase Animated Rolling Counters
+    flagshipCounters: [
+      { target: 231920, suffix: "+", label: "Prospective Subjects", format: "comma" },
+      { target: 5, suffix: "", label: "Analytical Layers", format: "int" },
+      { target: 6, suffix: "", label: "Biological Pillars", format: "int" },
+      { text: "SHA-256", label: "Cryptographic Provenance", format: "static" }
+    ]
   }
 };
